@@ -1,0 +1,42 @@
+<script setup lang="ts">
+import type { Guide } from '~/composables/useGuides'
+
+/** A gift guide as a compact row: thumbnail, title, how many gifts it holds. */
+const props = withDefaults(defineProps<{ guide: Guide; inverted?: boolean }>(), { inverted: false })
+
+const section = computed(() =>
+  props.guide.subcategory
+    ? subcategoryLabel(props.guide.category, props.guide.subcategory)
+    : categoryLabel(props.guide.category)
+)
+
+const meta = computed(() => {
+  const count = props.guide.gifts.length
+  return [section.value, count ? `${count} ${count === 1 ? 'gift' : 'gifts'}` : ''].filter(Boolean).join(' · ')
+})
+</script>
+
+<template>
+  <article class="group relative flex items-center gap-4">
+    <div class="size-[84px] shrink-0 overflow-hidden rounded bg-mist">
+      <img
+        v-if="guide.image"
+        :src="sbImage(guide.image, 200, 200)"
+        alt=""
+        width="84"
+        height="84"
+        loading="lazy"
+        decoding="async"
+        class="size-full object-cover"
+      />
+    </div>
+    <div class="min-w-0">
+      <h3 class="font-sans text-[17px] font-bold leading-snug">
+        <NuxtLink :to="guide.path" class="line-clamp-2 after:absolute after:inset-0 group-hover:underline">
+          {{ guide.title }}
+        </NuxtLink>
+      </h3>
+      <p v-if="meta" class="mt-1 text-[14px] tabular-nums" :class="inverted ? 'text-white/65' : 'text-muted'">{{ meta }}</p>
+    </div>
+  </article>
+</template>

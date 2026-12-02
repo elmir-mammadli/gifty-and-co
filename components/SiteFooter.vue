@@ -1,0 +1,57 @@
+<script setup lang="ts">
+const year = new Date().getFullYear()
+const others = categories.filter((category) => category.slug !== primaryCategory.slug)
+</script>
+
+<template>
+  <footer class="mt-24 bg-ink text-white">
+    <div class="container-site py-14">
+      <div class="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
+        <div>
+          <NuxtLink to="/" class="font-display text-[28px] font-extrabold">Gifty &amp; Co.</NuxtLink>
+          <p class="mt-3 max-w-[34ch] text-[15px] leading-relaxed text-white/75">
+            A small catalogue of gifts picked by a person, so choosing one takes minutes instead of an evening.
+          </p>
+        </div>
+
+        <nav aria-label="Shop">
+          <h2 class="font-sans text-[15px] font-bold">Shop</h2>
+          <ul class="mt-3 space-y-2 text-[15px] text-white/75">
+            <li><NuxtLink to="/gifts" class="hover:text-white hover:underline">All gifts</NuxtLink></li>
+            <li><NuxtLink to="/guides" class="hover:text-white hover:underline">Gift guides</NuxtLink></li>
+            <li><NuxtLink to="/shortlist" class="hover:text-white hover:underline">Your shortlist</NuxtLink></li>
+            <li><NuxtLink to="/#calendar" class="hover:text-white hover:underline">Gift calendar</NuxtLink></li>
+          </ul>
+        </nav>
+
+        <nav :aria-label="primaryCategory.title">
+          <h2 class="font-sans text-[15px] font-bold">{{ primaryCategory.title }}</h2>
+          <ul class="mt-3 space-y-2 text-[15px] text-white/75">
+            <li v-for="sub in primaryCategory.subcategories" :key="sub.slug">
+              <NuxtLink :to="`/blog/${primaryCategory.slug}/${sub.slug}`" class="hover:text-white hover:underline">
+                {{ sub.label }}
+              </NuxtLink>
+            </li>
+          </ul>
+        </nav>
+
+        <nav aria-label="More">
+          <h2 class="font-sans text-[15px] font-bold">More</h2>
+          <ul class="mt-3 space-y-2 text-[15px] text-white/75">
+            <li v-for="category in others" :key="category.slug">
+              <NuxtLink :to="`/blog/${category.slug}`" class="hover:text-white hover:underline">{{ category.title }}</NuxtLink>
+            </li>
+          </ul>
+        </nav>
+      </div>
+
+      <div class="mt-12 border-t border-white/20 pt-6 text-sm leading-relaxed text-white/70">
+        <p class="max-w-[80ch]">
+          As an Amazon Associate, Gifty &amp; Co. earns from qualifying purchases. We don’t show prices because they
+          change; Amazon always has the current one.
+        </p>
+        <p class="mt-2">&copy; {{ year }} Gifty &amp; Co.</p>
+      </div>
+    </div>
+  </footer>
+</template>

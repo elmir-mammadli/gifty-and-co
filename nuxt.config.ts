@@ -1,7 +1,6 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 
-import { _backgroundColor } from "#tailwind-config/theme"
-
+const isProduction = process.env.NODE_ENV === 'production'
 const storyblokAccesstoken = 'w1uPNOeL4KxHkC8llyZzDAtt'
 export default defineNuxtConfig({
   modules: [
@@ -34,6 +33,7 @@ export default defineNuxtConfig({
   },
 
   image: {
+    domains: ['m.media-amazon.com', 'images-amazon.com', 'images-na.ssl-images-amazon.com'],
     screens: {
       sm: 639,
       md: 867,
@@ -47,6 +47,13 @@ export default defineNuxtConfig({
     densities: [1, 2],
     format: ['webp'],
     quality: 80
+  },
+
+  // The design is light-only; stop Nuxt UI from switching to dark mode
+  colorMode: {
+    preference: 'light',
+    fallback: 'light',
+    storageKey: 'gifty-color-mode'
   },
 
   ssr: true,
@@ -64,9 +71,13 @@ export default defineNuxtConfig({
     },
     prerender: {
       crawlLinks: true,
-      routes: ['/', '/blog/*'],
+      // Guides are found by crawling links from the homepage.
+      // ('/blog/*' is not a pattern here; it was requested as a literal URL and failed the build.)
+      routes: ['/'],
     },
-    routeRules: {
+    // Caching is production-only. In development it serves stale pages and
+    // makes the browser hold on to old CSS and JS.
+    routeRules: isProduction ? {
       // Homepage - SSR with cache
       '/': { 
         cache: { 
@@ -110,31 +121,21 @@ export default defineNuxtConfig({
           'cache-control': 'public, max-age=31536000, immutable' 
         }
       }
-    }
+    } : {}
   },
 
   app:{
     head: {
+      htmlAttrs: { lang: 'en' },
       link: [
-        // Poppins font
+        { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
+        { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' },
+        // Bricolage Grotesque (display) + Hanken Grotesk (text)
         {
-          href: 'https://fonts.googleapis.com/css2?family=Poppins:wght@100;200;300;400;500;600;700;800;900&display=swap',
-          rel: 'stylesheet'
-        },
-        // Oswald font
-        {
-          href: 'https://fonts.googleapis.com/css2?family=Oswald:wght@200..700&display=swap',
-          rel: 'stylesheet'
-        },
-        // Space Grotesk font
-        {
-          href: 'https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&display=swap',
+          href: 'https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Hanken+Grotesk:wght@400;500;600;700&display=swap',
           rel: 'stylesheet'
         },
       ],
-      bodyAttrs: {
-        style: 'background-color: white;'
-      }
     }
   },
 })

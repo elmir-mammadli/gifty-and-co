@@ -1,68 +1,62 @@
 <script setup lang="ts">
-import Image from '~/components/blog/Image.vue';
-interface Blok {
+/** One gift inside a guide. */
+interface Props {
   blok: {
-  _uid: string
-  header: string
-  img: {
-    filename: string
+    _uid: string
+    header: string
+    img?: { filename: string; alt?: string }
+    perex: string
+    button?: { url?: string; cached_url?: string }
   }
-  perex: string
-  button: {
-    url: string
-  }
-  }
+  /** Position in the guide, starting at 0 */
   order: number
 }
-defineProps<Blok>()
-const headerOrderNum = (num: number): string => {
-  return num + 1 + '. '
-}
+const props = defineProps<Props>()
+const route = useRoute()
+const siteUrl = `https://${useRuntimeConfig().public.siteUrl}`
 
-const slugify = (text: Blok['blok']['header']): string => {
-return text.toLowerCase().replace(/\s+/g, '-')
-}
+const link = computed(() => props.blok.button?.url || props.blok.button?.cached_url || '')
+const id = computed(() => giftId(link.value, props.blok.header))
 </script>
 
 <template>
-    <section 
-    :id="slugify(blok.header)"
-    class="flex flex-col items-center justify-center mt-16 my-10 rounded-lg shadow-lg bg-gray-100 bg-opacity-10 border" style="max-width: 920px; margin-bottom: 80px; padding: 32px;">
-      <div 
-      class="flex flex-col items-start"
-      >
-        <h2
-        class="text-[#1b2b68] text-3xl font-semibold font-poppins pr-3">
-        {{ `${headerOrderNum(order)}${blok.header}` }}
-        </h2>
-        <div class="flex items-start mt-8" style="column-gap: 24px;">
-          <Image :src="blok.img.filename" :alt="blok.header" />
-          <div>
-              <p class="text-[#1b2b68] text-[18px]" v-html="blok.perex"/>
-          <!-- <NuxtLink :href="blok.button.url" target="_blank">
-            <button class="btn-style p-4 mt-6 rounded-md font-poppins text-white hover:underline font-semibold" style="text-transform: uppercase; letter-spacing: 0.5px;">Buy from Amazon.com</button>
-          </NuxtLink> -->
-          <div class="mt-6">
-           <Button :link="blok.button.url" />
-          </div>
-          </div>
-        </div>
+  <article
+    :id="`gift-${order + 1}`"
+    v-editable="blok"
+    class="grid gap-5 border-t border-line py-8 first:border-t-0 first:pt-0 sm:grid-cols-[minmax(0,260px)_1fr] sm:gap-8"
+  >
+    <div class="relative flex aspect-square items-center justify-center self-start rounded bg-mist p-6">
+      <span class="absolute left-0 top-0 flex size-11 items-center justify-center rounded-br rounded-tl bg-sun font-display text-[20px] font-extrabold tabular-nums">
+        {{ order + 1 }}
+      </span>
+      <img
+        v-if="blok.img?.filename"
+        :src="sbImage(blok.img.filename, 520)"
+        :alt="blok.header"
+        width="260"
+        height="260"
+        loading="lazy"
+        decoding="async"
+        class="max-h-full max-w-full object-contain mix-blend-multiply"
+      />
+    </div>
+
+    <div class="min-w-0">
+      <h2 class="text-[24px] leading-[1.15] sm:text-[28px]">{{ blok.header }}</h2>
+      <div class="gift-copy mt-3 text-[17px] leading-relaxed text-ink/85" v-html="blok.perex" />
+      <div v-if="link" class="mt-5 flex flex-wrap items-center gap-3">
+        <AmazonButton :href="link" />
+        <SaveButton :id="id" :title="blok.header" labelled />
+        <a
+          v-if="blok.img?.filename"
+          :href="pinterestUrl(siteUrl + route.path, blok.img.filename, blok.header)"
+          target="_blank"
+          rel="noopener"
+          class="text-link px-1 text-[14px] font-bold"
+        >
+          Save to Pinterest
+        </a>
       </div>
-    </section>
-  </template>
-   
-<style lang="scss">
-.btn-style {
-  background-color: #EC212F;
-  box-shadow: 0px 4px 4px rgba(0, 0, 0, 0.25);
-  &:hover {
-    scale: 99.2%;
-    transition: cubic-bezier(0.175, 0.885, 0.32, 1.275) 0.3s;
-    box-shadow: none;
-    background-color: #d81926;
-  }
-}
-html {
-  scroll-behavior: smooth;
-}
-</style>
+    </div>
+  </article>
+</template>

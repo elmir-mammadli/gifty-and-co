@@ -37,82 +37,45 @@ function trackAffiliateClick() {
 </script>
 
 <template>
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-    <div class="lg:grid lg:grid-cols-2 lg:gap-x-8">
+  <div class="container-site pt-8 md:pt-10">
+    <Breadcrumbs :items="[{ label: 'Home', to: '/' }, { label: product.name }]" />
+
+    <div class="mt-6 grid gap-10 lg:grid-cols-2 lg:gap-16">
       <!-- Product image -->
-      <div class="lg:max-w-lg lg:self-end">
-        <div class="rounded-lg overflow-hidden">
-          <img 
-            v-if="product.content?.image?.filename" 
-            :src="product.content.image.filename" 
-            :alt="product.name" 
-            class="w-full h-full object-center object-cover"
-          />
-        </div>
+      <div class="flex aspect-square items-center justify-center self-start rounded bg-mist p-8">
+        <img
+          v-if="product.content?.image?.filename"
+          :src="sbImage(product.content.image.filename, 1000)"
+          :alt="product.name"
+          class="max-h-full max-w-full object-contain mix-blend-multiply"
+        />
       </div>
 
       <!-- Product details -->
-      <div class="mt-10 px-4 sm:px-0 sm:mt-16 lg:mt-0">
-        <h1 class="text-3xl font-extrabold tracking-tight text-gray-900">{{ product.name }}</h1>
-        
-        <!-- Price -->
-        <div class="mt-3">
-          <p class="text-3xl text-gray-900">{{ formattedPrice }}</p>
+      <div>
+        <p v-if="product.content?.brand" class="text-[15px] font-semibold text-muted">{{ product.content.brand }}</p>
+        <h1 class="mt-1 text-[36px] leading-[1.1] md:text-[44px]">{{ product.name }}</h1>
+
+
+        <div
+          class="mt-5 space-y-4 text-[17px] leading-relaxed text-ink/85"
+          v-html="product.content?.description"
+        ></div>
+
+        <div v-if="product.content?.features?.length" class="mt-8">
+          <h2 class="text-[22px]">Highlights</h2>
+          <ul class="mt-3 list-disc space-y-2 pl-5 text-[16px] leading-relaxed text-ink/85">
+            <li v-for="(feature, index) in product.content.features" :key="index">{{ feature }}</li>
+          </ul>
         </div>
 
-        <!-- Description -->
-        <div class="mt-6">
-          <h3 class="sr-only">Description</h3>
-          <div class="text-base text-gray-700 space-y-6" v-html="product.content?.description"></div>
-        </div>
-
-        <!-- Features -->
-        <div class="mt-8" v-if="product.content?.features?.length">
-          <div class="mt-6">
-            <h3 class="text-sm font-medium text-gray-900">Highlights</h3>
-            <div class="mt-4">
-              <ul class="pl-4 list-disc text-sm space-y-2">
-                <li v-for="(feature, index) in product.content.features" :key="index" class="text-gray-700">
-                  {{ feature }}
-                </li>
-              </ul>
-            </div>
-          </div>
-        </div>
-
-        <!-- Affiliate button -->
-        <div class="mt-10">
-          <a 
-            :href="product.content?.affiliate_link" 
-            target="_blank" 
-            rel="nofollow noopener"
-            @click="trackAffiliateClick"
-            class="w-full bg-indigo-600 border border-transparent rounded-md py-3 px-8 flex items-center justify-center text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-          >
-            View on Amazon
-          </a>
-          <p class="mt-2 text-sm text-gray-500">
-            *As an Amazon Associate we earn from qualifying purchases.
+        <div v-if="product.content?.affiliate_link" class="mt-8" @click="trackAffiliateClick">
+          <AmazonButton :href="product.content.affiliate_link" />
+          <p class="mt-3 text-sm text-muted">
+            As an Amazon Associate we earn from qualifying purchases. Amazon shows the current price.
           </p>
-        </div>
-
-        <!-- Brand -->
-        <div class="mt-8" v-if="product.content?.brand">
-          <h3 class="text-sm font-medium text-gray-900">Brand</h3>
-          <p class="mt-1 text-sm text-gray-700">{{ product.content.brand }}</p>
-        </div>
-      </div>
-    </div>
-
-    <!-- Related products -->
-    <div class="mt-16 pt-10 border-t border-gray-200" v-if="product.content?.related_products?.length">
-      <h2 class="text-xl font-bold text-gray-900">Related Products</h2>
-      <div class="mt-6 grid grid-cols-1 gap-y-10 gap-x-6 sm:grid-cols-2 lg:grid-cols-4 xl:gap-x-8">
-        <!-- Related product card -->
-        <div v-for="(related, index) in product.content.related_products" :key="index" class="group relative">
-          <!-- Card content goes here -->
         </div>
       </div>
     </div>
   </div>
-</template> 
+</template>
