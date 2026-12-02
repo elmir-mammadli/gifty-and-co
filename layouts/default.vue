@@ -11,11 +11,13 @@ onMounted(load)
     >
       Skip to content
     </a>
+    <BrandStrip />
     <SiteHeader />
     <main id="main" class="flex-1">
       <slot />
     </main>
     <SiteFooter />
     <GiftDialog />
+    <ToastHost />
   </div>
 </template>

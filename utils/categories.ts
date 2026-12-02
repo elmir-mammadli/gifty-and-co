@@ -8,6 +8,8 @@ export interface Category {
   slug: string
   label: string
   title: string
+  /** Short name used where the site asks who a gift is for, e.g. "Him". Missing for non-audiences. */
+  short?: string
   blurb: string
   subcategories: Subcategory[]
 }
@@ -21,6 +23,7 @@ export const categories: Category[] = [
     slug: 'men',
     label: 'Men',
     title: 'Gifts for men',
+    short: 'Him',
     blurb: 'For dads, husbands, brothers and the friend who says he needs nothing',
     subcategories: [
       { label: 'Birthday', slug: 'birthday' },
@@ -28,13 +31,20 @@ export const categories: Category[] = [
       { label: 'Grooming & Personal Care', slug: 'grooming-personal-care' },
       { label: 'Outdoor & Sports Gear', slug: 'outdoor-sports-gear' },
       { label: 'Home & Hobbies', slug: 'home-hobbies' },
-      { label: 'Entertainment & Media', slug: 'entertainment-and-media' }
+      { label: 'Entertainment & Media', slug: 'entertainment-and-media' },
+      { label: 'Food & Drink', slug: 'food-drink' },
+      { label: 'Fitness & Wellness', slug: 'fitness-wellness' },
+      { label: 'Cars & Tools', slug: 'cars-tools' },
+      { label: 'Style & Accessories', slug: 'style-accessories' },
+      { label: 'Travel', slug: 'travel' },
+      { label: 'Gaming', slug: 'gaming' }
     ]
   },
   {
     slug: 'women',
     label: 'Women',
     title: 'Gifts for women',
+    short: 'Her',
     blurb: 'For mums, wives, sisters and friends, from small treats to big gestures',
     subcategories: [
       { label: 'Beauty & Personal Care', slug: 'beauty-personal-care' },
@@ -48,6 +58,7 @@ export const categories: Category[] = [
     slug: 'kids',
     label: 'Kids',
     title: 'Gifts for kids',
+    short: 'Kids',
     blurb: 'Toys, books and projects that outlast the wrapping paper',
     subcategories: [
       { label: 'Toys & Games', slug: 'toys-games' },
@@ -55,6 +66,20 @@ export const categories: Category[] = [
       { label: 'Tech for Kids', slug: 'tech-for-kids' },
       { label: 'Art & Creativity', slug: 'art-creativity' },
       { label: 'Books & Learning', slug: 'books-educational-materials' }
+    ]
+  },
+  {
+    slug: 'pets',
+    label: 'Pets',
+    title: 'Gifts for pets',
+    short: 'Pets',
+    blurb: 'For dogs, cats and the people who spoil them',
+    subcategories: [
+      { label: 'Toys & Chews', slug: 'toys-chews' },
+      { label: 'Treats & Food', slug: 'treats-food' },
+      { label: 'Beds & Comfort', slug: 'beds-comfort' },
+      { label: 'Walks & Travel', slug: 'walks-travel' },
+      { label: 'Pet Lovers', slug: 'pet-lovers' }
     ]
   },
   {
@@ -66,12 +91,8 @@ export const categories: Category[] = [
   }
 ]
 
-/**
- * The audience the site leads with. Navigation, the homepage finder and
- * the interest tiles are built from this category. The others stay
- * reachable and show up in filters as soon as they hold gifts.
- */
-export const primaryCategory = categories[0]
+/** Who a gift can be for: him, her, kids and pets. The homepage, finder and navigation are built from these. */
+export const audiences = categories.filter((category) => category.short)
 
 export const findCategory = (slug?: string | null) =>
   categories.find((category) => category.slug === slug)

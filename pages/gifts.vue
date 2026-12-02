@@ -107,6 +107,8 @@ useSeoMeta({
       <NuxtLink to="/gifts" class="btn-primary mt-5">See all gifts</NuxtLink>
     </div>
 
+    <RecentlyViewed :gifts="gifts" class="mt-16" />
+
     <section v-if="matchingGuides.length" class="mt-16">
       <h2 class="section-title">Guides that mention “{{ query }}”</h2>
       <ul class="mt-6 grid gap-x-10 border-t border-line sm:grid-cols-2 lg:grid-cols-3">

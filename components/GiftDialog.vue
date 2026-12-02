@@ -3,15 +3,31 @@ import type { Guide } from '~/composables/useGuides'
 
 /** Quick view: a closer look at one gift without leaving the page. */
 const route = useRoute()
-const { giftId, close } = useQuickView()
+const { giftId, open, close } = useQuickView()
+const recent = useRecentlyViewed()
 const { data: guides } = useNuxtData<Guide[]>('guides')
 const siteUrl = `https://${useRuntimeConfig().public.siteUrl}`
 
 const dialog = ref<HTMLDialogElement | null>(null)
-const gift = computed(() => collectGifts(guides.value ?? []).find((item) => item.id === giftId.value) ?? null)
+const gifts = computed(() => collectGifts(guides.value ?? []))
+const gift = computed(() => findGift(gifts.value, giftId.value))
+const position = computed(() => (gift.value ? gifts.value.indexOf(gift.value) : -1))
+
+// Step through the catalogue without closing the dialog
+const step = (offset: number) => {
+  const total = gifts.value.length
+  if (position.value < 0 || total < 2) return
+  open(gifts.value[(position.value + offset + total) % total].id)
+}
+
+const onKeydown = (event: KeyboardEvent) => {
+  if (event.key === 'ArrowRight') step(1)
+  if (event.key === 'ArrowLeft') step(-1)
+}
 
 watch(gift, async (value) => {
   await nextTick()
+  if (value) recent.add(value.id)
   if (value && !dialog.value?.open) dialog.value?.showModal()
   if (!value && dialog.value?.open) dialog.value.close()
 })
@@ -31,6 +47,7 @@ const onBackdrop = (event: MouseEvent) => {
     aria-labelledby="quick-view-title"
     @close="close"
     @click="onBackdrop"
+    @keydown="onKeydown"
   >
     <div v-if="gift" class="grid max-h-[calc(100vh-48px)] overflow-y-auto md:grid-cols-2">
       <div class="flex aspect-square items-center justify-center bg-mist p-8 md:aspect-auto md:min-h-[460px]">
@@ -64,6 +81,7 @@ const onBackdrop = (event: MouseEvent) => {
             </li>
           </ul>
           <a
+            v-if="gift.guides.length"
             :href="pinterestUrl(siteUrl + gift.guides[0]?.path, gift.image, gift.title)"
             target="_blank"
             rel="noopener"
@@ -71,6 +89,12 @@ const onBackdrop = (event: MouseEvent) => {
           >
             Save to Pinterest
           </a>
+        </div>
+
+        <div v-if="gifts.length > 1" class="mt-6 flex items-center justify-between gap-3 border-t border-line pt-4">
+          <button type="button" class="rounded px-2 py-1.5 text-[14px] font-bold hover:bg-mist" @click="step(-1)">Previous gift</button>
+          <span class="text-[13px] text-muted tabular-nums">{{ position + 1 }} of {{ gifts.length }}</span>
+          <button type="button" class="rounded px-2 py-1.5 text-[14px] font-bold hover:bg-mist" @click="step(1)">Next gift</button>
         </div>
       </div>
     </div>

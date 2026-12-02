@@ -1,10 +1,12 @@
 <script setup lang="ts">
 const year = new Date().getFullYear()
-const others = categories.filter((category) => category.slug !== primaryCategory.slug)
+const more = categories.filter((category) => !category.short)
+const popular = audiences[0]
 </script>
 
 <template>
   <footer class="mt-24 bg-ink text-white">
+    <BrandStrip />
     <div class="container-site py-14">
       <div class="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div>
@@ -24,22 +26,22 @@ const others = categories.filter((category) => category.slug !== primaryCategory
           </ul>
         </nav>
 
-        <nav :aria-label="primaryCategory.title">
-          <h2 class="font-sans text-[15px] font-bold">{{ primaryCategory.title }}</h2>
+        <nav aria-label="Who it’s for">
+          <h2 class="font-sans text-[15px] font-bold">Who it’s for</h2>
           <ul class="mt-3 space-y-2 text-[15px] text-white/75">
-            <li v-for="sub in primaryCategory.subcategories" :key="sub.slug">
-              <NuxtLink :to="`/blog/${primaryCategory.slug}/${sub.slug}`" class="hover:text-white hover:underline">
-                {{ sub.label }}
-              </NuxtLink>
+            <li v-for="category in [...audiences, ...more]" :key="category.slug">
+              <NuxtLink :to="`/blog/${category.slug}`" class="hover:text-white hover:underline">{{ category.title }}</NuxtLink>
             </li>
           </ul>
         </nav>
 
-        <nav aria-label="More">
-          <h2 class="font-sans text-[15px] font-bold">More</h2>
+        <nav :aria-label="popular.title">
+          <h2 class="font-sans text-[15px] font-bold">{{ popular.title }}</h2>
           <ul class="mt-3 space-y-2 text-[15px] text-white/75">
-            <li v-for="category in others" :key="category.slug">
-              <NuxtLink :to="`/blog/${category.slug}`" class="hover:text-white hover:underline">{{ category.title }}</NuxtLink>
+            <li v-for="sub in popular.subcategories.slice(0, 6)" :key="sub.slug">
+              <NuxtLink :to="`/blog/${popular.slug}/${sub.slug}`" class="hover:text-white hover:underline">
+                {{ sub.label }}
+              </NuxtLink>
             </li>
           </ul>
         </nav>

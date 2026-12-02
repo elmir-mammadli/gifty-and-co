@@ -127,6 +127,7 @@ export default defineNuxtConfig({
   app:{
     head: {
       htmlAttrs: { lang: 'en' },
+      meta: [{ name: 'theme-color', content: '#F2B426' }],
       link: [
         { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
         { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' },

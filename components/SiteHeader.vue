@@ -13,9 +13,9 @@ watch(() => route.fullPath, () => {
   mobileOpen.value = false
 })
 
-const interests = primaryCategory.subcategories.map((sub) => ({
-  label: sub.label,
-  to: `/blog/${primaryCategory.slug}/${sub.slug}`
+const forWhom = audiences.map((audience) => ({
+  label: `For ${audience.short?.toLowerCase()}`,
+  to: `/blog/${audience.slug}`
 }))
 
 const links = [
@@ -39,7 +39,7 @@ const countdown = computed(() => {
     <div class="bg-ink text-white">
       <div class="container-site flex min-h-[36px] items-center justify-between gap-4 py-1.5 text-[13px]">
         <p class="truncate">Every gift opens on Amazon, where you see today’s price</p>
-        <NuxtLink v-if="countdown" to="/#calendar" class="hidden shrink-0 font-semibold text-sun hover:underline sm:block">
+        <NuxtLink v-if="countdown" to="/#calendar" class="hidden shrink-0 font-semibold text-sky hover:underline sm:block">
           {{ countdown }}
         </NuxtLink>
       </div>
@@ -60,11 +60,11 @@ const countdown = computed(() => {
         to="/shortlist"
         class="ml-auto flex shrink-0 items-center gap-2 rounded px-2 py-2 text-[15px] font-bold hover:bg-mist md:ml-0"
       >
-        <svg class="size-5" viewBox="0 0 20 20" :fill="ids.length ? '#D12B4A' : 'none'" :stroke="ids.length ? '#D12B4A' : 'currentColor'" stroke-width="2" aria-hidden="true">
+        <svg class="size-5" :class="ids.length ? 'text-berry' : ''" viewBox="0 0 20 20" :fill="ids.length ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="2" aria-hidden="true">
           <path d="M10 17s-6.5-3.9-6.5-8.6A3.6 3.6 0 0 1 10 6.2a3.6 3.6 0 0 1 6.5 2.2C16.5 13.1 10 17 10 17Z" />
         </svg>
         <span class="sr-only sm:not-sr-only">Shortlist</span>
-        <span class="min-w-[1.5em] rounded bg-mist px-1.5 py-0.5 text-center text-[13px] tabular-nums">{{ ids.length }}</span>
+        <span class="min-w-[1.5em] rounded px-1.5 py-0.5 text-center text-[13px] tabular-nums" :class="ids.length ? 'bg-berry text-white' : 'bg-mist'">{{ ids.length }}</span>
       </NuxtLink>
 
       <button
@@ -92,10 +92,10 @@ const countdown = computed(() => {
         </NuxtLink>
         <span class="h-5 w-px shrink-0 bg-line" aria-hidden="true"></span>
         <NuxtLink
-          v-for="interest in interests"
+          v-for="interest in forWhom"
           :key="interest.to"
           :to="interest.to"
-          class="shrink-0 border-b-[3px] border-transparent py-3 text-[15px] font-medium text-ink/80 hover:border-ink hover:text-ink"
+          class="shrink-0 border-b-[3px] border-transparent py-3 text-[15px] font-bold hover:border-ink"
           active-class="!border-sun !text-ink"
         >
           {{ interest.label }}
@@ -111,8 +111,8 @@ const countdown = computed(() => {
           <NuxtLink v-for="link in links" :key="link.to" :to="link.to" class="block border-b border-line py-3 text-[17px] font-bold">
             {{ link.label }}
           </NuxtLink>
-          <p class="pt-4 text-[13px] font-semibold text-muted">Shop by interest</p>
-          <NuxtLink v-for="interest in interests" :key="interest.to" :to="interest.to" class="block py-2.5 text-[16px] font-medium">
+          <p class="pt-4 text-[13px] font-semibold text-muted">Shop by who it’s for</p>
+          <NuxtLink v-for="interest in forWhom" :key="interest.to" :to="interest.to" class="block py-2.5 text-[16px] font-medium">
             {{ interest.label }}
           </NuxtLink>
         </nav>

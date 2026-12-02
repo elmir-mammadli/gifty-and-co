@@ -1,16 +1,18 @@
 <script setup lang="ts">
 const { data: guides } = await useGuides()
 const { ids, ready, clear } = useShortlist()
+const { show } = useNotice()
 
 const gifts = computed(() => collectGifts(guides.value))
 // Keep the order in which gifts were saved
-const saved = computed(() => ids.value.map((id) => gifts.value.find((gift) => gift.id === id)).filter((gift) => !!gift))
+const saved = computed(() => ids.value.map((id) => findGift(gifts.value, id)).filter((gift) => !!gift))
 
 const copied = ref(false)
 const copyList = async () => {
   const text = saved.value.map((gift, index) => `${index + 1}. ${gift.title}\n${gift.url}`).join('\n\n')
   try {
     await navigator.clipboard.writeText(text)
+    show({ message: 'List copied. Paste it into a message to share it.' })
     copied.value = true
     setTimeout(() => (copied.value = false), 2500)
   } catch {
@@ -32,7 +34,7 @@ useSeoMeta({ title: 'Your shortlist | Gifty & Co', robots: 'noindex, follow' })
     <template v-if="saved.length">
       <div class="mt-6 flex flex-wrap items-center gap-3">
         <button type="button" class="btn-primary" @click="copyList">
-          <span aria-live="polite">{{ copied ? 'Copied' : 'Copy list to share' }}</span>
+          {{ copied ? 'Copied' : 'Copy list to share' }}
         </button>
         <button type="button" class="btn-quiet" @click="clear">Clear shortlist</button>
         <p class="text-[15px] text-muted tabular-nums">{{ saved.length }} {{ saved.length === 1 ? 'gift' : 'gifts' }} saved</p>
@@ -40,7 +42,7 @@ useSeoMeta({ title: 'Your shortlist | Gifty & Co', robots: 'noindex, follow' })
       <GiftGrid :gifts="saved" dense class="mt-8" />
     </template>
 
-    <div v-else-if="ready" class="mt-8 max-w-[60ch] rounded bg-mist p-6">
+    <div v-else-if="ready" class="mt-8 max-w-[60ch] rounded bg-berry-tint p-6">
       <h2 class="text-[24px] leading-tight">Nothing saved yet</h2>
       <p class="mt-2 text-[16px] leading-relaxed text-ink/75">
         Tap the heart on any gift to keep it here while you decide.

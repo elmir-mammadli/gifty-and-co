@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import type { Guide } from '~/composables/useGuides'
+
 /** One gift inside a guide. */
 interface Props {
   blok: {
@@ -16,7 +18,11 @@ const route = useRoute()
 const siteUrl = `https://${useRuntimeConfig().public.siteUrl}`
 
 const link = computed(() => props.blok.button?.url || props.blok.button?.cached_url || '')
-const id = computed(() => giftId(link.value, props.blok.header))
+const { data: guides } = useNuxtData<Guide[]>('guides')
+const id = computed(() => {
+  const own = giftId(link.value, props.blok.header)
+  return findGift(collectGifts(guides.value ?? []), own)?.id ?? own
+})
 </script>
 
 <template>

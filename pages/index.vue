@@ -6,41 +6,81 @@ const { open } = useQuickView()
 const gifts = computed(() => collectGifts(guides.value))
 const showcase = computed(() => gifts.value.slice(0, 4))
 
-// Flat tints that colour-code the interest tiles
-const tints = ['bg-sky', 'bg-mint', 'bg-blush', 'bg-sand', 'bg-lilac', 'bg-sun']
+// One brand colour per audience, in logo order
+const colours = ['bg-sky', 'bg-sun', 'bg-berry text-white', 'bg-leaf']
+const tints = ['bg-sky-tint', 'bg-sun-tint', 'bg-berry-tint', 'bg-leaf-tint']
 
+const audienceTiles = computed(() =>
+  audiences.map((audience, index) => ({
+    ...audience,
+    to: `/blog/${audience.slug}`,
+    count: filterGifts(gifts.value, { category: audience.slug }).length,
+    colour: colours[index % colours.length]
+  }))
+)
+
+// Departments that have a picture in /images/departments. A tile needs one to be shown.
+const pictured = new Set([
+  'birthday',
+  'tech-and-gadgets',
+  'grooming-personal-care',
+  'outdoor-sports-gear',
+  'home-hobbies',
+  'entertainment-and-media',
+  'food-drink'
+])
+
+// Interest tiles for the audience that holds the most gifts
+const lead = computed(() => [...audienceTiles.value].sort((a, b) => b.count - a.count)[0])
 const interests = computed(() =>
-  primaryCategory.subcategories
-    .map((sub, index) => {
-      const matches = filterGifts(gifts.value, { category: primaryCategory.slug, interest: sub.slug })
-      return {
-        ...sub,
-        to: `/blog/${primaryCategory.slug}/${sub.slug}`,
-        count: matches.length,
-        image: matches[index % Math.max(matches.length, 1)]?.image ?? '',
-        tint: tints[index % tints.length]
-      }
-    })
-    .filter((interest) => interest.count > 0)
+  lead.value.subcategories
+    .filter((sub) => pictured.has(sub.slug))
+    .map((sub, index) => ({
+      ...sub,
+      to: `/blog/${lead.value.slug}/${sub.slug}`,
+      count: filterGifts(gifts.value, { category: lead.value.slug, interest: sub.slug }).length,
+      image: `/images/departments/${sub.slug}.png`,
+      tint: tints[index % tints.length]
+    }))
 )
 
 // Finder state. The form also works as a plain GET to /gifts without JavaScript.
+const audience = ref('')
 const interest = ref('')
 const keyword = ref('')
+watch(audience, () => {
+  interest.value = ''
+})
+
+// With an audience chosen, offer its departments; otherwise the ones that already hold gifts
+const interestOptions = computed(() => {
+  const chosen = findCategory(audience.value)
+  if (chosen) return chosen.subcategories.slice(0, 8)
+  const seen = new Map<string, Subcategory>()
+  for (const gift of gifts.value) for (const entry of gift.interests) seen.set(entry.slug, { slug: entry.slug, label: entry.label })
+  return [...seen.values()]
+})
+
 const matchCount = computed(
-  () => filterGifts(gifts.value, { interest: interest.value || undefined, query: keyword.value }).length
+  () =>
+    filterGifts(gifts.value, {
+      category: audience.value || undefined,
+      interest: interest.value || undefined,
+      query: keyword.value
+    }).length
 )
 const find = () => {
   const query: Record<string, string> = {}
+  if (audience.value) query.for = audience.value
   if (interest.value) query.into = interest.value
   if (keyword.value.trim()) query.q = keyword.value.trim()
   return navigateTo({ path: '/gifts', query })
 }
 
 setHomeMeta({
-  title: 'Gifty & Co | Gifts for him, already picked',
+  title: 'Gifty & Co | Good gifts, already picked',
   description:
-    'A hand-picked catalogue of gifts for dads, husbands, boyfriends and brothers. Filter by what he’s into, save your favourites and check the price on Amazon.',
+    'A hand-picked catalogue of gifts for him, her, kids and pets. Say who it’s for and what they’re into, save your favourites and check the price on Amazon.',
   image: guides.value[0]?.image
 })
 </script>
@@ -51,22 +91,41 @@ setHomeMeta({
     <section class="bg-sun">
       <div class="container-site grid gap-10 py-10 lg:grid-cols-[1.15fr_1fr] lg:items-center lg:gap-16 lg:py-16">
         <div>
-          <h1 class="text-[46px] leading-[0.98] sm:text-[64px] xl:text-[80px]">Good gifts for him, already picked</h1>
+          <h1 class="text-[46px] leading-[0.98] sm:text-[64px] xl:text-[80px]">Good gifts, already picked</h1>
           <p class="mt-5 max-w-[48ch] text-[18px] font-medium leading-relaxed sm:text-[20px]">
-            A small catalogue for dads, husbands, boyfriends and brothers. Say what he’s into, save the ones you
-            like, then check the price on Amazon.
+            A small catalogue for the people you buy for, pets included. Say who it’s for and what they’re into,
+            save the ones you like, then check the price on Amazon.
           </p>
 
           <form action="/gifts" method="get" class="mt-8 rounded bg-white p-5 sm:p-6" @submit.prevent="find">
             <fieldset>
-              <legend class="text-[15px] font-bold">What’s he into?</legend>
+              <legend class="text-[15px] font-bold">Who’s it for?</legend>
+              <div class="mt-3 flex flex-wrap gap-2">
+                <label class="chip" :class="audience === '' ? 'chip-active' : ''">
+                  <input v-model="audience" type="radio" name="for" value="" class="sr-only" />
+                  Anyone
+                </label>
+                <label
+                  v-for="option in audiences"
+                  :key="option.slug"
+                  class="chip"
+                  :class="audience === option.slug ? 'chip-active' : ''"
+                >
+                  <input v-model="audience" type="radio" name="for" :value="option.slug" class="sr-only" />
+                  {{ option.short }}
+                </label>
+              </div>
+            </fieldset>
+
+            <fieldset class="mt-5">
+              <legend class="text-[15px] font-bold">What are they into?</legend>
               <div class="mt-3 flex flex-wrap gap-2">
                 <label class="chip" :class="interest === '' ? 'chip-active' : ''">
                   <input v-model="interest" type="radio" name="into" value="" class="sr-only" />
                   Anything
                 </label>
                 <label
-                  v-for="option in interests"
+                  v-for="option in interestOptions"
                   :key="option.slug"
                   class="chip"
                   :class="interest === option.slug ? 'chip-active' : ''"
@@ -91,7 +150,7 @@ setHomeMeta({
                 />
               </div>
               <button type="submit" class="btn-primary shrink-0 px-7 text-[16px] tabular-nums">
-                Show {{ matchCount }} {{ matchCount === 1 ? 'gift' : 'gifts' }}
+                {{ matchCount ? `Show ${matchCount} ${matchCount === 1 ? 'gift' : 'gifts'}` : 'Show gifts' }}
               </button>
             </div>
           </form>
@@ -119,18 +178,44 @@ setHomeMeta({
       </div>
     </section>
 
+    <OccasionStrip />
+
+    <!-- Audiences -->
+    <section class="container-site mt-12 lg:mt-16">
+      <h2 class="section-title">Shop by who it’s for</h2>
+      <ul class="mt-7 grid gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-4">
+        <li v-for="item in audienceTiles" :key="item.slug" class="flex flex-col rounded p-6" :class="item.colour">
+          <h3 class="text-[34px] leading-none">
+            <NuxtLink :to="item.to" class="hover:underline">For {{ item.short?.toLowerCase() }}</NuxtLink>
+          </h3>
+          <p class="mt-3 text-[15px] font-medium leading-snug">{{ item.blurb }}</p>
+          <ul class="mt-5 space-y-1.5 text-[15px] font-semibold">
+            <li v-for="sub in item.subcategories.slice(0, 5)" :key="sub.slug">
+              <NuxtLink :to="`${item.to}/${sub.slug}`" class="underline-offset-4 hover:underline">
+                {{ sub.label }}
+              </NuxtLink>
+            </li>
+          </ul>
+          <NuxtLink :to="item.to" class="mt-auto pt-6 text-[15px] font-bold tabular-nums">
+            {{ item.count ? `See ${item.count} ${item.count === 1 ? 'gift' : 'gifts'}` : 'Guides on the way' }}
+            <span aria-hidden="true">→</span>
+          </NuxtLink>
+        </li>
+      </ul>
+    </section>
+
     <!-- Interests -->
     <section v-if="interests.length" class="container-site mt-16 lg:mt-24">
-      <h2 class="section-title">Shop by what he’s into</h2>
-      <ul class="mt-7 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-6">
+      <h2 class="section-title">Ideas for {{ lead.short?.toLowerCase() }} by interest</h2>
+      <ul class="mt-7 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4 xl:grid-cols-7">
         <li v-for="item in interests" :key="item.slug">
           <NuxtLink :to="item.to" class="group flex h-full flex-col rounded p-4 transition-transform hover:-translate-y-1 motion-reduce:transition-none" :class="item.tint">
             <span class="font-display text-[20px] font-extrabold leading-tight">{{ item.label }}</span>
             <span class="mt-1 text-[14px] font-medium tabular-nums text-ink/70">
-              {{ item.count }} {{ item.count === 1 ? 'gift' : 'gifts' }}
+              {{ item.count ? `${item.count} ${item.count === 1 ? 'gift' : 'gifts'}` : 'Guides on the way' }}
             </span>
             <span class="mt-auto block aspect-[4/3] pt-4">
-              <img v-if="item.image" :src="sbImage(item.image, 400)" alt="" loading="lazy" class="size-full object-contain mix-blend-multiply" />
+              <img :src="item.image" alt="" width="720" height="542" loading="lazy" class="size-full object-contain transition-transform group-hover:scale-105 motion-reduce:transition-none" />
             </span>
           </NuxtLink>
         </li>
@@ -146,12 +231,14 @@ setHomeMeta({
       <GiftGrid :gifts="gifts.slice(0, 10)" dense class="mt-7" />
     </section>
 
+    <RecentlyViewed :gifts="gifts" class="container-site mt-16 lg:mt-24" />
+
     <!-- Calendar -->
-    <section id="calendar" class="mt-16 bg-ink py-14 text-white lg:mt-24 lg:py-20">
+    <section id="calendar" class="mt-16 bg-sky-tint py-14 lg:mt-24 lg:py-20">
       <div class="container-site">
         <div class="grid gap-4 lg:grid-cols-[1fr_1.2fr] lg:items-end">
           <h2 class="section-title">Never order a gift the night before again</h2>
-          <p class="max-w-[52ch] text-[17px] leading-relaxed text-white/75">
+          <p class="max-w-[52ch] text-[17px] leading-relaxed text-ink/75">
             The next occasions, with the date to order by so it arrives in time. Add a reminder and your calendar
             will nudge you.
           </p>
@@ -175,7 +262,7 @@ setHomeMeta({
 
     <!-- How it works -->
     <section class="container-site mt-16 lg:mt-24">
-      <div class="rounded bg-mist p-6 sm:p-10">
+      <div class="rounded bg-leaf-tint p-6 sm:p-10">
         <h2 class="section-title">How Gifty &amp; Co. works</h2>
         <ol class="mt-8 grid gap-8 md:grid-cols-3">
           <li>

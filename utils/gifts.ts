@@ -3,6 +3,8 @@ import type { Guide } from '~/composables/useGuides'
 /** One product, merged across every guide that recommends it. */
 export interface Gift {
   id: string
+  /** Other ids this product is known by (the same item linked with a different Amazon code) */
+  aliases: string[]
   title: string
   image: string
   /** HTML from the CMS */
@@ -23,17 +25,23 @@ export function giftId(url: string | undefined, title: string) {
 /** Flatten guides into a de-duplicated product catalogue, newest guide first. */
 export function collectGifts(guides: Guide[]): Gift[] {
   const byId = new Map<string, Gift>()
+  const byTitle = new Map<string, Gift>()
+  const normalise = (title: string) => title.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
 
   for (const guide of guides) {
     for (const item of guide.gifts) {
       if (!item.url) continue
       const id = giftId(item.url, item.title)
-      let gift = byId.get(id)
+      // The same product can be linked under two Amazon codes; treat a matching name as the same gift
+      let gift = byId.get(id) ?? byTitle.get(normalise(item.title))
       if (!gift) {
-        gift = { id, title: item.title, image: item.image, description: item.description, url: item.url, interests: [], guides: [] }
-        byId.set(id, gift)
+        gift = { id, aliases: [], title: item.title, image: item.image, description: item.description, url: item.url, interests: [], guides: [] }
+        byTitle.set(normalise(item.title), gift)
+      } else if (gift.id !== id && !gift.aliases.includes(id)) {
+        gift.aliases.push(id)
       }
-      if (!gift.guides.some((entry) => entry.path === guide.path)) {
+      byId.set(id, gift)
+      if (!gift.guides.some((entry) => entry.path === guide.path || entry.title === guide.title)) {
         gift.guides.push({ title: guide.title, path: guide.path })
       }
       if (guide.category && guide.subcategory) {
@@ -51,7 +59,13 @@ export function collectGifts(guides: Guide[]): Gift[] {
     }
   }
 
-  return [...byId.values()]
+  return [...new Set(byId.values())]
+}
+
+/** Look a gift up by its id or any of its aliases. */
+export function findGift(gifts: Gift[], id: string | null | undefined) {
+  if (!id) return null
+  return gifts.find((gift) => gift.id === id || gift.aliases.includes(id)) ?? null
 }
 
 export interface GiftFilters {
