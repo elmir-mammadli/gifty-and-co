@@ -9,7 +9,8 @@ import { randomUUID } from 'node:crypto'
 import { basename } from 'node:path'
 import axios from 'axios'
 
-const file = process.argv[2]
+const live = process.argv.includes('--live')
+const file = process.argv.find((a, i) => i > 1 && !a.startsWith('--'))
 if (!file) throw new Error('Usage: publish-guide.mjs <ready.json>')
 const pat = process.env.STORYBLOK_PAT
 if (!pat) { console.error('Set STORYBLOK_PAT (a personal access token) in .env'); process.exit(1) }
@@ -41,8 +42,8 @@ try {
   const { data: existing } = await api.get('/stories/', { params: { with_slug: `${guide.folder}/${slug}`, per_page: 1 } })
   const found = existing.stories?.[0]
   const res = found
-    ? await api.put(`/stories/${found.id}`, { story: { content }, publish: 0 })
-    : await api.post('/stories/', { story: { name: guide.header, slug, parent_id: parent.id, content }, publish: 0 })
-  console.log(`${found ? 'Updated' : 'Created'} draft: https://app.storyblok.com/#/me/spaces/277350/stories/0/0/${res.data.story.id}`)
+    ? await api.put(`/stories/${found.id}`, { story: { content }, publish: live ? 1 : 0 })
+    : await api.post('/stories/', { story: { name: guide.header, slug, parent_id: parent.id, content }, publish: live ? 1 : 0 })
+  console.log(`${found ? 'Updated' : 'Created'} ${live ? 'and PUBLISHED' : 'draft'}: https://app.storyblok.com/#/me/spaces/277350/stories/0/0/${res.data.story.id}`)
   renameSync(file, file.replace('/ready/', '/published/'))
 } catch (err) { fail(err) }

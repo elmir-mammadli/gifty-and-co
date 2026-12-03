@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# Runs on the VPS from cron. One guide a day, then deploy, then a Telegram report.
+#   30 6 * * * /home/elmir/gifty-and-co/agents/daily.sh >> /home/elmir/agents.log 2>&1
+# Needs in .env: STORYBLOK_TOKEN, STORYBLOK_PAT, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID
+# Needs on the VPS: node 22, pnpm, the `claude` CLI logged in (or ANTHROPIC_API_KEY set).
+# AUTO_PUBLISH=1 publishes checked guides without review; leave it 0 to keep them as drafts.
+set -uo pipefail
+cd "$(dirname "$0")/.."
+export PATH="$HOME/.local/node/bin:$HOME/.local/bin:$PATH"
+AUTO_PUBLISH="${AUTO_PUBLISH:-0}"
+notify() { node --env-file=.env scripts/notify.mjs "$1" || true; }
+
+git pull --ff-only -q || { notify "Gifty: git pull failed, no guide today"; exit 1; }
+
+DAY=$(date +%u)
+if [ "$DAY" = "1" ]; then
+  claude -p "Follow agents/planner.md exactly." --allowedTools "Read,Write,Edit,Bash,Glob,Grep" >/tmp/planner.out 2>&1 || true
+fi
+
+PUBLISH_NOTE="Create the Storyblok story as a DRAFT only."
+[ "$AUTO_PUBLISH" = "1" ] && PUBLISH_NOTE="Publish with: node --env-file=.env scripts/publish-guide.mjs --live agents/ready/<slug>.json"
+
+REPORT=$(claude -p "You are the drafter agent. Follow agents/drafter.md and agents/house-rules.md exactly. $PUBLISH_NOTE Never edit site code. Do not commit. Finish with a report of at most four lines: guide title, folder, item count, link or the reason it failed." \
+  --allowedTools "Read,Write,Edit,Bash,Glob,Grep,WebSearch,WebFetch" 2>&1 | tail -8)
+
+git add agents/queue.md agents/published 2>/dev/null
+git commit -q -m "Agents: update queue" 2>/dev/null && git push -q origin main 2>/dev/null || true
+
+DEPLOY="not deployed (drafts only)"
+if [ "$AUTO_PUBLISH" = "1" ]; then
+  if "$HOME/deploy-gifty.sh" >/tmp/deploy.out 2>&1; then DEPLOY="site redeployed"; else DEPLOY="DEPLOY FAILED: $(tail -2 /tmp/deploy.out | tr '\n' ' ')"; fi
+fi
+
+LEFT=$(grep -c '^- blog/' agents/queue.md 2>/dev/null || echo 0)
+notify "Gifty daily report $(date +%F)
+$REPORT
+
+$DEPLOY
+Guides waiting in queue: $LEFT"
