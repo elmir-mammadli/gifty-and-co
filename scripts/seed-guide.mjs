@@ -62,7 +62,7 @@ process.on('unhandledRejection', (err) => {
   const status = err?.response?.status
   console.error(status === 401
     ? '\nStoryblok said 401 Unauthorized. STORYBLOK_PAT must be a personal access token (Account settings > Personal access tokens), not a space access token.'
-    : `\nFailed: ${status ?? ''} ${err?.response?.data?.error ?? err?.message}`)
+    : `\nFailed: ${status ?? ''} ${err?.response?.data ? JSON.stringify(err.response.data) : err?.message}`)
   process.exit(1)
 })
 const api = axios.create({ baseURL: `https://mapi.storyblok.com/v1/spaces/${SPACE_ID}`, headers: { Authorization: pat } })
