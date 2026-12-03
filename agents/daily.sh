@@ -31,7 +31,7 @@ if [ "$AUTO_PUBLISH" = "1" ]; then
   if "$HOME/deploy-gifty.sh" >/tmp/deploy.out 2>&1; then DEPLOY="site redeployed"; else DEPLOY="DEPLOY FAILED: $(tail -2 /tmp/deploy.out | tr '\n' ' ')"; fi
 fi
 
-LEFT=$(grep -c '^- blog/' agents/queue.md 2>/dev/null || echo 0)
+LEFT=$(awk '/^## To do/{t=1;next} /^## Done/{t=0} t && /^- blog\//{n++} END{print n+0}' agents/queue.md)
 notify "Gifty daily report $(date +%F)
 $REPORT
 
