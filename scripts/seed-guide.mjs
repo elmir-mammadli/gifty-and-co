@@ -58,6 +58,13 @@ if (!pat) {
   console.error('\nSet STORYBLOK_PAT in your shell first (a new token, not the old one).')
   process.exit(1)
 }
+process.on('unhandledRejection', (err) => {
+  const status = err?.response?.status
+  console.error(status === 401
+    ? '\nStoryblok said 401 Unauthorized. STORYBLOK_PAT must be a personal access token (Account settings > Personal access tokens), not a space access token.'
+    : `\nFailed: ${status ?? ''} ${err?.response?.data?.error ?? err?.message}`)
+  process.exit(1)
+})
 const api = axios.create({ baseURL: `https://mapi.storyblok.com/v1/spaces/${SPACE_ID}`, headers: { Authorization: pat } })
 const { data } = await api.get('/stories/', { params: { with_slug: folder, per_page: 1 } })
 const parent = data.stories?.find((s) => s.full_slug === folder || s.full_slug === `${folder}/`)
