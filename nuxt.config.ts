@@ -1,7 +1,9 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 
 const isProduction = process.env.NODE_ENV === 'production'
-const storyblokAccesstoken = 'w1uPNOeL4KxHkC8llyZzDAtt'
+const storyblokAccesstoken = process.env.STORYBLOK_TOKEN ?? ''
+if (!storyblokAccesstoken) throw new Error('Set STORYBLOK_TOKEN in .env (see .env.example)')
+
 export default defineNuxtConfig({
   modules: [
     '@nuxt/ui',
