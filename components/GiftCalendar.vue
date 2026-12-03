@@ -24,6 +24,8 @@ const shortDate = (date: Date) => date.toLocaleDateString('en-US', { month: 'sho
 // A week of slack for delivery
 const orderBy = (date: Date) => new Date(date.getTime() - 7 * DAY)
 
+// A day count only helps when the date is close; further out, the date says enough
+const SOON = 30
 const countdown = (days: number) => {
   if (days === 0) return 'Today'
   if (days === 1) return 'Tomorrow'
@@ -84,8 +86,11 @@ const addReminder = (occasion: Occasion) => {
         <p class="mt-1 text-[14px] font-medium text-ink/70">{{ occasion.note }}</p>
         <div class="mt-3 min-h-[78px] text-[15px] leading-relaxed text-ink/80 tabular-nums">
           <template v-if="occasion.date">
-            <p class="font-bold" :class="index === 0 ? 'text-ink' : 'text-sky-ink'">{{ countdown(occasion.daysAway ?? 0) }}</p>
-            <p>{{ formatDate(occasion.date) }}</p>
+            <template v-if="(occasion.daysAway ?? 0) <= SOON">
+              <p class="font-bold" :class="index === 0 ? 'text-ink' : 'text-sky-ink'">{{ countdown(occasion.daysAway ?? 0) }}</p>
+              <p>{{ formatDate(occasion.date) }}</p>
+            </template>
+            <p v-else class="font-bold text-sky-ink">{{ formatDate(occasion.date) }}</p>
             <p v-if="(occasion.daysAway ?? 0) > 7">Order by {{ shortDate(orderBy(occasion.date)) }}</p>
             <p v-else>Order now to have it in time</p>
           </template>
@@ -123,7 +128,7 @@ const addReminder = (occasion: Occasion) => {
           <p class="truncate text-[16px] font-bold leading-snug">{{ occasion.name }}</p>
           <p class="truncate text-[13px] text-ink/70">{{ occasion.note }}</p>
           <p v-if="occasion.date" class="text-[13px] font-semibold text-sky-ink tabular-nums">
-            {{ shortDate(occasion.date) }}, in {{ occasion.daysAway }} days
+            {{ (occasion.daysAway ?? 0) <= SOON ? `${shortDate(occasion.date)}, in ${occasion.daysAway} days` : formatDate(occasion.date) }}
           </p>
         </div>
         <button

@@ -8,7 +8,14 @@ onMounted(() => {
   occasions.value = upcomingOccasions(new Date(), 6)
 })
 
-const when = (days: number) => (days === 0 ? 'Today' : days === 1 ? 'Tomorrow' : `In ${days} days`)
+// Count the days only inside a month; further out, show the date
+const when = (occasion: Occasion) => {
+  const days = occasion.daysAway ?? 0
+  if (days === 0) return 'Today'
+  if (days === 1) return 'Tomorrow'
+  if (days <= 30) return `In ${days} days`
+  return occasion.date?.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }) ?? ''
+}
 </script>
 
 <template>
@@ -19,7 +26,7 @@ const when = (days: number) => (days === 0 ? 'Today' : days === 1 ? 'Tomorrow' :
           <img :src="`/images/occasions/small/${occasion.slug}.png`" alt="" width="200" height="151" class="h-12 w-16 object-contain" />
           <span class="whitespace-nowrap leading-tight">
             <span class="block text-[15px] font-bold">{{ occasion.name }}</span>
-            <span class="block text-[13px] font-semibold text-sky-ink tabular-nums">{{ when(occasion.daysAway ?? 0) }}</span>
+            <span class="block text-[13px] font-semibold text-sky-ink tabular-nums">{{ when(occasion) }}</span>
           </span>
         </NuxtLink>
       </li>

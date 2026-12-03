@@ -1,10 +1,21 @@
 <script setup lang="ts">
 const { data: guides } = await useGuides()
 const { setHomeMeta } = useMetaTags()
-const { open } = useQuickView()
 
 const gifts = computed(() => collectGifts(guides.value))
-const showcase = computed(() => gifts.value.slice(0, 4))
+
+// Hero picture: cutouts placed by hand, the gift box in front
+const heroPieces = [
+  { src: '/images/occasions/christmas.png', place: 'left-[30%] top-0 w-[40%]' },
+  { src: '/images/occasions/mother.png', place: 'left-0 top-[8%] w-[38%]' },
+  { src: '/images/occasions/valentine.png', place: 'right-0 top-[6%] w-[40%]' },
+  { src: '/images/departments/outdoor-sports-gear.png', place: 'left-0 top-[38%] w-[30%]' },
+  { src: '/images/occasions/new-year.png', place: 'right-0 top-[36%] w-[30%]' },
+  { src: '/images/departments/birthday.png', place: 'left-[20%] top-[30%] w-[60%]' },
+  { src: '/images/departments/tech-and-gadgets.png', place: 'bottom-[6%] left-[2%] w-[36%]' },
+  { src: '/images/departments/food-drink.png', place: 'bottom-[2%] right-0 w-[38%]' },
+  { src: '/images/departments/entertainment-and-media.png', place: 'bottom-0 left-[32%] w-[34%]' }
+]
 
 // One brand colour per audience, in logo order
 const colours = ['bg-sky', 'bg-sun', 'bg-berry text-white', 'bg-leaf']
@@ -156,25 +167,19 @@ setHomeMeta({
           </form>
         </div>
 
-        <!-- Real products from the catalogue -->
-        <ul v-if="showcase.length" class="grid grid-cols-2 gap-3 sm:gap-4" aria-label="A few gifts from the catalogue">
-          <li v-for="(gift, index) in showcase" :key="gift.id" :class="index % 2 ? 'lg:translate-y-6' : ''">
-            <button
-              type="button"
-              class="group relative block w-full overflow-hidden rounded bg-white pb-[100%]"
-              :aria-label="`Quick view: ${gift.title}`"
-              @click="open(gift.id)"
-            >
-              <img
-                :src="sbImage(gift.image, 600)"
-                alt=""
-                width="300"
-                height="300"
-                class="absolute inset-0 size-full object-contain p-6 transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none"
-              />
-            </button>
-          </li>
-        </ul>
+        <!-- One picture made of gift cutouts, layered back to front -->
+        <div class="relative mx-auto aspect-[5/4] w-full max-w-[640px] lg:aspect-square" aria-hidden="true">
+          <img
+            v-for="piece in heroPieces"
+            :key="piece.src"
+            :src="piece.src"
+            alt=""
+            width="720"
+            height="542"
+            class="absolute h-auto"
+            :class="piece.place"
+          />
+        </div>
       </div>
     </section>
 

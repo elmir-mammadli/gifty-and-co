@@ -29,7 +29,8 @@ const countdown = computed(() => {
   if (!occasion) return ''
   if (occasion.daysAway === 0) return `${occasion.name} is today`
   if (occasion.daysAway === 1) return `${occasion.name} is tomorrow`
-  return `${occasion.name} is in ${occasion.daysAway} days`
+  if ((occasion.daysAway ?? 0) <= 30) return `${occasion.name} is in ${occasion.daysAway} days`
+  return `${occasion.name} is on ${occasion.date?.toLocaleDateString('en-US', { month: 'long', day: 'numeric', timeZone: 'UTC' })}`
 })
 </script>
 
