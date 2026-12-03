@@ -10,6 +10,11 @@ const section = computed(() =>
     : categoryLabel(props.guide.category)
 )
 
+const cardImages = computed(() => {
+  const products = props.guide.gifts.map((gift) => gift.image).filter(Boolean)
+  return products.length >= 2 ? products.slice(0, 4) : [props.guide.image].filter(Boolean)
+})
+
 const meta = computed(() => {
   const count = props.guide.gifts.length
   return [section.value, count ? `${count} ${count === 1 ? 'gift' : 'gifts'}` : ''].filter(Boolean).join(' · ')
@@ -18,17 +23,8 @@ const meta = computed(() => {
 
 <template>
   <article class="group relative flex items-center gap-4">
-    <div class="size-[84px] shrink-0 overflow-hidden rounded bg-mist">
-      <img
-        v-if="guide.image"
-        :src="sbImage(guide.image, 200, 200)"
-        alt=""
-        width="84"
-        height="84"
-        loading="lazy"
-        decoding="async"
-        class="size-full object-cover"
-      />
+    <div class="size-[84px] shrink-0 overflow-hidden rounded bg-sun-tint">
+      <GuideCollage :images="cardImages" :size="84" gap="gap-[2px]" class="bg-sun-tint p-[2px]" />
     </div>
     <div class="min-w-0">
       <h3 class="font-sans text-[17px] font-bold leading-snug">

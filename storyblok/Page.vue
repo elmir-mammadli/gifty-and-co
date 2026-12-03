@@ -12,7 +12,12 @@ const { data: guides } = await useGuides()
 // Gifts are numbered by their position among gifts only, so other
 // blocks in the body never throw the numbering off.
 const body = computed<any[]>(() => props.blok.body ?? [])
-const cover = computed(() => props.blok.image?.filename || props.guide?.image || '')
+// Pictures for the header: the guide's own products, falling back to its cover picture
+const collage = computed(() => {
+  const products = (props.guide?.gifts ?? []).map((gift) => gift.image).filter(Boolean)
+  const cover = props.blok.image?.filename || props.guide?.image || ''
+  return products.length >= 2 ? products.slice(0, 4) : [cover].filter(Boolean)
+})
 const gifts = computed(() => body.value.filter((item) => item.component === 'BlogItem'))
 const giftOrder = (uid: string) => gifts.value.findIndex((item) => item._uid === uid)
 
@@ -81,15 +86,7 @@ const copyLink = async () => {
             </button>
           </div>
         </div>
-        <img
-          v-if="cover"
-          :src="sbImage(cover, 600, 600)"
-          alt=""
-          width="300"
-          height="300"
-          decoding="async"
-          class="hidden aspect-square w-full rounded object-cover lg:block"
-        />
+        <GuideCollage v-if="collage.length" :images="collage" class="hidden lg:grid" />
       </div>
     </header>
 
