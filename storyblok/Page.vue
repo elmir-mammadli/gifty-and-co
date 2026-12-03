@@ -12,6 +12,7 @@ const { data: guides } = await useGuides()
 // Gifts are numbered by their position among gifts only, so other
 // blocks in the body never throw the numbering off.
 const body = computed<any[]>(() => props.blok.body ?? [])
+const cover = computed(() => props.blok.image?.filename || props.guide?.image || '')
 const gifts = computed(() => body.value.filter((item) => item.component === 'BlogItem'))
 const giftOrder = (uid: string) => gifts.value.findIndex((item) => item._uid === uid)
 
@@ -81,8 +82,8 @@ const copyLink = async () => {
           </div>
         </div>
         <img
-          v-if="blok.image?.filename"
-          :src="sbImage(blok.image.filename, 600, 600)"
+          v-if="cover"
+          :src="sbImage(cover, 600, 600)"
           alt=""
           width="300"
           height="300"

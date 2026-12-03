@@ -18,6 +18,7 @@ const route = useRoute()
 const siteUrl = `https://${useRuntimeConfig().public.siteUrl}`
 
 const link = computed(() => props.blok.button?.url || props.blok.button?.cached_url || '')
+const picture = computed(() => props.blok.img?.filename || productImage(link.value))
 const { data: guides } = useNuxtData<Guide[]>('guides')
 const id = computed(() => {
   const own = giftId(link.value, props.blok.header)
@@ -36,8 +37,8 @@ const id = computed(() => {
         {{ order + 1 }}
       </span>
       <img
-        v-if="blok.img?.filename"
-        :src="sbImage(blok.img.filename, 520)"
+        v-if="picture"
+        :src="sbImage(picture, 520)"
         :alt="blok.header"
         width="260"
         height="260"
@@ -54,8 +55,8 @@ const id = computed(() => {
         <AmazonButton :href="link" />
         <SaveButton :id="id" :title="blok.header" labelled />
         <a
-          v-if="blok.img?.filename"
-          :href="pinterestUrl(siteUrl + route.path, blok.img.filename, blok.header)"
+          v-if="picture"
+          :href="pinterestUrl(siteUrl + route.path, picture, blok.header)"
           target="_blank"
           rel="noopener"
           class="text-link px-1 text-[14px] font-bold"
