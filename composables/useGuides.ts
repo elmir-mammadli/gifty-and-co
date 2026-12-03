@@ -1,4 +1,5 @@
 import type { ISbStoryData } from '@storyblok/vue'
+import { productImage } from '~/utils/productImages'
 
 /** A gift guide, reduced to what lists and cards need. */
 export interface Guide {
@@ -34,27 +35,32 @@ export function toGuide(story: ISbStoryData): Guide {
   const subcategory = segments.length >= 4 ? segments[2] : null
   const rawDate: string | null = content.date || story.first_published_at || null
 
+  const gifts: GuideGift[] = (content.body ?? [])
+    .filter((blok: any) => blok.component === 'BlogItem')
+    .map((blok: any) => {
+      const url = blok.button?.url || blok.button?.cached_url || ''
+      return {
+        uid: blok._uid,
+        title: blok.header ?? '',
+        image: blok.img?.filename || productImage(url),
+        description: blok.perex ?? '',
+        url
+      }
+    })
+
   return {
     id: story.uuid,
     title: content.header || story.name,
     slug: story.full_slug,
     path: `/${story.full_slug}`,
-    image: content.image?.filename ?? '',
+    image: content.image?.filename || gifts.find((gift) => gift.image)?.image || '',
     category,
     subcategory,
     date: rawDate ? rawDate.replace(' ', 'T') : null,
     readTime: Number(content.readTime) || null,
     perex: content.perex ?? '',
     trending: Boolean(content.trending) || category === 'trending',
-    gifts: (content.body ?? [])
-      .filter((blok: any) => blok.component === 'BlogItem')
-      .map((blok: any) => ({
-        uid: blok._uid,
-        title: blok.header ?? '',
-        image: blok.img?.filename ?? '',
-        description: blok.perex ?? '',
-        url: blok.button?.url || blok.button?.cached_url || ''
-      }))
+    gifts
   }
 }
 
