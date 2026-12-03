@@ -24,7 +24,11 @@ export default defineNuxtConfig({
   
   runtimeConfig: {
     public: {
-      siteUrl: 'giftyand.co'
+      siteUrl: 'giftyand.co',
+      // Amazon Associates Store ID, added to every amazon.com link on the site
+      associateTag: 'giftyandco-20',
+      // Search engines may index the site only when this is true. Set NUXT_PUBLIC_INDEXABLE=true on the real domain.
+      indexable: false
     }
   },
 

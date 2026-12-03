@@ -24,7 +24,7 @@ if (!guide && !isListing) {
 
 // Guide
 const story = guide
-  ? await getStory(fullSlug, { version: 'draft' }, 3600 * 1000).catch(() => null)
+  ? await getStory(fullSlug, {}, 3600 * 1000).catch(() => null)
   : null
 
 if (guide && !story) {

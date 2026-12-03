@@ -8,7 +8,7 @@ const { setProductMeta } = useMetaTags();
 // Get the product data
 const product = await getStory(
   `products/${route.params.slug}`, 
-  { version: 'draft' },
+  {},
   3600 * 1000 // Cache for 1 hour
 );
 

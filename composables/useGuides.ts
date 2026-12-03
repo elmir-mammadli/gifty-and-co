@@ -89,7 +89,7 @@ export function useGuides() {
   return useAsyncData<Guide[]>(
     'guides',
     async () => {
-      const stories = await getStories({ starts_with: 'blog/', version: 'draft', per_page: 100 })
+      const stories = await getStories({ starts_with: 'blog/', per_page: 100 })
       return stories
         .filter((story) => !hiddenGuides.has(story.full_slug))
         .map(toGuide)

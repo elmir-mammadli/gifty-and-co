@@ -1,6 +1,12 @@
 <script setup lang="ts">
 const { load } = useShortlist()
 onMounted(load)
+
+// One canonical address per page: no query string, so filtered views point at the main page
+const route = useRoute()
+const { siteUrl } = useRuntimeConfig().public
+const canonical = computed(() => `https://${siteUrl}${route.path}`)
+useHead({ link: [{ rel: 'canonical', href: canonical }] })
 </script>
 
 <template>

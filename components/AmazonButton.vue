@@ -3,15 +3,16 @@
  * Affiliate link out to Amazon. `sponsored` tells search engines it is a paid link.
  * The label never names a price: Amazon's rules forbid showing stale ones.
  */
-withDefaults(defineProps<{ href: string; label?: string; variant?: 'primary' | 'sun' | 'text' }>(), {
+const props = withDefaults(defineProps<{ href: string; label?: string; variant?: 'primary' | 'sun' | 'text' }>(), {
   label: 'Check price on Amazon',
   variant: 'primary'
 })
+const link = computed(() => affiliateUrl(props.href, useRuntimeConfig().public.associateTag))
 </script>
 
 <template>
   <a
-    :href="href"
+    :href="link"
     target="_blank"
     rel="sponsored nofollow noopener"
     :class="{

@@ -34,21 +34,22 @@ Intro: Dads who want nothing usually own the big things already. What's missing 
 
 - Storyblok folder: `blog/men/birthday`
 - Header: Birthday gifts for a boyfriend that feel thought through
-- Read time: 4 min
-- Perex: Ten ideas that say you noticed something about him, not that you went to the first page of a gift site.
+- Read time: 3 min
+- Perex: Eight ideas that say you noticed something about him, not that you went to the first page of a gift site.
+- Status: products chosen by the owner on 2026-12-03. Links are plain `/dp/` links; the site adds the Associates tag when it renders them. Images still to add.
 
-Intro: The gifts that land are specific. Something he mentioned once, something he uses and has let get shabby, something that turns a regular evening into a good one. These ten work because each one can be tied to a detail you already know.
+Intro: The gifts that land are specific. Something he mentioned once, something he uses and has let get shabby, something that turns a regular evening into a good one. These eight work because each one can be tied to a detail you already know.
 
-1. **Good wireless earbuds** — For the gym, the commute or the dishes. Worth replacing if his current pair has a dead side or a short battery. `LINK`
-2. **Leather wallet** — If his has been in his back pocket for five years, he knows it's tired. A slim one is the safe choice. `LINK`
-3. **A board game for two** — Pick something short that works with just the two of you. Gives you a regular evening that isn't a screen. `LINK`
-4. **Portable speaker** — For the park, the balcony, or a long shower. Waterproof ones survive being left in a bag. `LINK`
-5. **Instant camera and a film pack** — For trips and nights out. The photos come out as objects you can pin up, which is the point. `LINK`
-6. **A cooking set for something he likes eating** — Ramen bowls, a taco press, a cocktail kit. Pair it with cooking it together on the night. `LINK`
-7. **Watch strap in a better material** — A cheap upgrade to a watch he already wears. Check the lug width, or it won't fit. `LINK`
-8. **Weekend bag** — For anyone who still travels with a gym bag or a backpack. Pick a size that fits under a plane seat. `LINK`
-9. **Jigsaw puzzle of a place you've been** — Sentimental without being cheesy, and a good thing to do on a rainy Sunday. `LINK`
-10. **A subscription box of something he likes** — Coffee, hot sauce, snacks, or tea. A gift that keeps arriving, so check the cancel terms first. `LINK`
+1. **Apple AirPods 5 with Active Noise Cancellation and Wireless Charging Case** — For the gym, the commute or the dishes. Noise cancellation helps on trains and in open offices, and the wireless charging case means one less cable to find. Worth giving if his current pair has a dead side or a short battery. `https://www.amazon.com/dp/B0HJB76H2V`
+2. **Carhartt Oil Tan Leather Passcase Wallet, Brown** — If his wallet has been in his back pocket for five years, he knows it's tired. A passcase wallet has a window for his ID, so it works at the gate and the bar without digging. `https://www.amazon.com/dp/B0FYR14JVY`
+3. **Azul board game** — A tile-placement game that plays with two people in about half an hour, and won a major game award. Easy to learn on the first evening, which makes it a good regular night in. `https://www.amazon.com/dp/B077MZ2MPW`
+4. **JBL portable waterproof speaker** — For the park, the balcony or a long shower. Waterproof and dustproof, so it survives being left in a bag or splashed at the beach. `https://www.amazon.com/dp/B0CTNWBT1Z`
+5. **Fujifilm Instax Mini instant camera** — For trips and nights out. The photos come out as objects you can pin up, which is the point. Note: the camera comes without film, so add a pack of Instax Mini film to the gift. `https://www.amazon.com/dp/B0GRHKNB12`
+6. **ArtifexCeram ceramic ramen bowl set** — For the boyfriend who eats noodles at the desk. Pair it with making ramen together on the night, so the gift is the evening and not just the bowls. `https://www.amazon.com/dp/B0F5BCN7NC`
+7. **Oversized waterproof weekender bag** — For anyone who still travels with a gym bag or a backpack. A roomy bag turns a two-night trip into one bag, and waterproof means rain on the platform doesn't matter. `https://www.amazon.com/dp/B078S4DWCT`
+8. **Masseruon jigsaw puzzle, Sunset Canyon** — A good thing to do on a rainy Sunday, side by side, with no screen. A landscape picture makes a calm project rather than a hard one. `https://www.amazon.com/dp/B0DGPWFR3Y`
+
+Not included: a subscription gift. Add one later if you find a good listing.
 
 ---
 

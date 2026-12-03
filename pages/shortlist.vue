@@ -7,9 +7,10 @@ const gifts = computed(() => collectGifts(guides.value))
 // Keep the order in which gifts were saved
 const saved = computed(() => ids.value.map((id) => findGift(gifts.value, id)).filter((gift) => !!gift))
 
+const tag = useRuntimeConfig().public.associateTag
 const copied = ref(false)
 const copyList = async () => {
-  const text = saved.value.map((gift, index) => `${index + 1}. ${gift.title}\n${gift.url}`).join('\n\n')
+  const text = saved.value.map((gift, index) => `${index + 1}. ${gift.title}\n${affiliateUrl(gift.url, tag)}`).join('\n\n')
   try {
     await navigator.clipboard.writeText(text)
     show({ message: 'List copied. Paste it into a message to share it.' })
