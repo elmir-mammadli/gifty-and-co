@@ -1,6 +1,9 @@
 import { useState } from '#imports'
 import type { ISbStoryData, ISbStoriesParams } from '@storyblok/vue'
 
+/** Lives in server memory only. (useState would copy every story into every page's HTML.) */
+const memo: Record<string, { data: any, timestamp: number }> = {}
+
 export function useStoryblokCache() {
   const storyblokApi = useStoryblokApi()
   
@@ -8,9 +11,7 @@ export function useStoryblokCache() {
   const CACHE_DURATION = 3600 * 1000 // 1 hour in ms
   
   // Create a reactive state for cache
-  const getCache = () => {
-    return useState<Record<string, { data: any, timestamp: number }>>('storyblok-cache', () => ({}))
-  }
+  const getCache = () => ({ get value() { return memo }, set value(_: any) { for (const key of Object.keys(memo)) delete memo[key] } })
   
   /**
    * Get a story from Storyblok with caching
@@ -82,18 +83,27 @@ export function useStoryblokCache() {
         version: process.dev ? 'draft' : 'published' as 'draft' | 'published',
       }
 
-      const response = await storyblokApi.get('cdn/stories', {
-        ...defaultParams,
-        ...params,
-      })
-      
+      const perPage = params.per_page ?? 100
+      const stories: ISbStoryData[] = []
+      // Storyblok returns at most 100 stories a page, so keep asking until we have them all
+      for (let page = 1; page <= 100; page++) {
+        const response = await storyblokApi.get('cdn/stories', {
+          ...defaultParams,
+          ...params,
+          per_page: perPage,
+          page,
+        })
+        stories.push(...response.data.stories)
+        if (response.data.stories.length < perPage || stories.length >= (response.total ?? 0)) break
+      }
+
       // Save to cache
       cache.value[cacheKey] = {
-        data: response.data.stories,
+        data: stories,
         timestamp: Date.now()
       }
-      
-      return response.data.stories
+
+      return stories
     } catch (error) {
       console.error('Error fetching stories:', error)
       throw error

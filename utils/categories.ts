@@ -37,7 +37,11 @@ export const categories: Category[] = [
       { label: 'Cars & Tools', slug: 'cars-tools' },
       { label: 'Style & Accessories', slug: 'style-accessories' },
       { label: 'Travel', slug: 'travel' },
-      { label: 'Gaming', slug: 'gaming' }
+      { label: 'Gaming', slug: 'gaming' },
+      { label: 'Occasions', slug: 'occasions' },
+      { label: 'Professions', slug: 'professions' },
+      { label: 'Passions', slug: 'passions' },
+      { label: 'Life stages', slug: 'life-stages' }
     ]
   },
   {
@@ -51,7 +55,11 @@ export const categories: Category[] = [
       { label: 'Wellness & Relaxation', slug: 'wellness-relaxation' },
       { label: 'Home & Living', slug: 'home-living' },
       { label: 'Crafts & DIY', slug: 'crafts-diy' },
-      { label: 'Tech & Gadgets', slug: 'tech-and-gadgets-women' }
+      { label: 'Tech & Gadgets', slug: 'tech-and-gadgets-women' },
+      { label: 'Occasions', slug: 'occasions' },
+      { label: 'Professions', slug: 'professions' },
+      { label: 'Passions', slug: 'passions' },
+      { label: 'Life stages', slug: 'life-stages' }
     ]
   },
   {
@@ -65,7 +73,11 @@ export const categories: Category[] = [
       { label: 'Outdoor Play', slug: 'outdoor-play' },
       { label: 'Tech for Kids', slug: 'tech-for-kids' },
       { label: 'Art & Creativity', slug: 'art-creativity' },
-      { label: 'Books & Learning', slug: 'books-educational-materials' }
+      { label: 'Books & Learning', slug: 'books-educational-materials' },
+      { label: 'Occasions', slug: 'occasions' },
+      { label: 'Professions', slug: 'professions' },
+      { label: 'Passions', slug: 'passions' },
+      { label: 'Life stages', slug: 'life-stages' }
     ]
   },
   {
@@ -79,7 +91,36 @@ export const categories: Category[] = [
       { label: 'Treats & Food', slug: 'treats-food' },
       { label: 'Beds & Comfort', slug: 'beds-comfort' },
       { label: 'Walks & Travel', slug: 'walks-travel' },
-      { label: 'Pet Lovers', slug: 'pet-lovers' }
+      { label: 'Pet Lovers', slug: 'pet-lovers' },
+      { label: 'Dogs', slug: 'dogs' },
+      { label: 'Cats', slug: 'cats' },
+      { label: 'Other animals', slug: 'other-animals' },
+      { label: 'Animal lovers', slug: 'animal-lovers' }
+    ]
+  },
+  {
+    slug: 'anyone',
+    label: 'Anyone',
+    title: 'Gifts for anyone',
+    blurb: 'Birthdays, anniversaries, funny presents and other gifts that fit whoever you are buying for',
+    subcategories: [
+      { label: 'Birthday', slug: 'birthday' },
+      { label: 'Anniversary', slug: 'anniversary' },
+      { label: 'Funny', slug: 'funny' },
+      { label: 'Food & Drink', slug: 'food-drink' },
+      { label: 'Hobbies', slug: 'hobbies' },
+      { label: 'Holidays', slug: 'holidays' },
+      { label: 'Co-workers', slug: 'co-workers' },
+      { label: 'Party', slug: 'party' },
+      { label: 'Couples', slug: 'couples' },
+      { label: 'Gift baskets', slug: 'gift-baskets' },
+      { label: 'Easter', slug: 'easter' },
+      { label: 'Outdoors', slug: 'outdoors' },
+      { label: 'Wedding', slug: 'wedding' },
+      { label: 'Friends', slug: 'friends' },
+      { label: 'Valentine’s Day', slug: 'valentines-day' },
+      { label: 'Celebrations', slug: 'celebrations' },
+      { label: 'Lifestyle', slug: 'lifestyle' }
     ]
   },
   {

@@ -35,10 +35,27 @@ const content = {
   }))
 }
 
+// Finds a Storyblok folder by path, creating it (and any missing parents) when needed
+const folderCache = new Map()
+async function ensureFolder(path) {
+  if (folderCache.has(path)) return folderCache.get(path)
+  const { data } = await api.get('/stories/', { params: { with_slug: path, per_page: 1 } })
+  let folder = data.stories?.find((s) => s.full_slug.replace(/\/$/, '') === path && s.is_folder)
+  if (!folder) {
+    const parts = path.split('/')
+    const name = parts.pop()
+    const parent = parts.length ? await ensureFolder(parts.join('/')) : null
+    const label = name.replace(/-and-/g, ' & ').replace(/-/g, ' ').replace(/^\w/, (c) => c.toUpperCase())
+    const created = await api.post('/stories/', { story: { name: label, slug: name, is_folder: true, ...(parent ? { parent_id: parent.id } : {}) } })
+    folder = created.data.story
+    console.log(`Created folder ${path}`)
+  }
+  folderCache.set(path, folder)
+  return folder
+}
+
 try {
-  const { data: f } = await api.get('/stories/', { params: { with_slug: guide.folder, per_page: 1 } })
-  const parent = f.stories?.find((s) => s.full_slug.replace(/\/$/, '') === guide.folder)
-  if (!parent) throw new Error(`Folder not found: ${guide.folder}`)
+  const parent = await ensureFolder(guide.folder)
   const { data: existing } = await api.get('/stories/', { params: { with_slug: `${guide.folder}/${slug}`, per_page: 1 } })
   const found = existing.stories?.[0]
   const res = found

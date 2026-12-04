@@ -13,10 +13,13 @@ watch(() => route.fullPath, () => {
   mobileOpen.value = false
 })
 
-const forWhom = audiences.map((audience) => ({
-  label: `For ${audience.short?.toLowerCase()}`,
-  to: `/blog/${audience.slug}`
-}))
+const forWhom = [
+  ...audiences.map((audience) => ({
+    label: `For ${audience.short?.toLowerCase()}`,
+    to: `/blog/${audience.slug}`
+  })),
+  { label: 'For anyone', to: '/blog/anyone' }
+]
 
 const links = [
   { label: 'All gifts', to: '/gifts' },

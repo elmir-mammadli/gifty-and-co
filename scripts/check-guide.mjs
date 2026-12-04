@@ -16,7 +16,7 @@ const UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 C
 const banned = /\b(ultimate|perfect|best ever|game[- ]changer|must[- ]have|unleash|elevate)\b/i
 
 for (const key of ['folder', 'header', 'perex', 'readTime', 'items']) if (!guide[key]) problems.push(`missing ${key}`)
-if (!/^blog\/(men|women|kids|pets|trending)(\/[a-z0-9-]+)?$/.test(guide.folder ?? '')) problems.push(`odd folder: ${guide.folder}`)
+if (!/^blog\/(men|women|kids|pets|anyone|trending)(\/[a-z0-9-]+)?$/.test(guide.folder ?? '')) problems.push(`odd folder: ${guide.folder}`)
 const items = guide.items ?? []
 if (items.length < 5 || items.length > 12) problems.push(`needs 5 to 12 items, has ${items.length}`)
 
