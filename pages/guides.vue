@@ -2,8 +2,8 @@
 const { data: guides } = await useGuides()
 
 useSeoMeta({
-  title: 'Gift guides | Gifty & Co',
-  description: 'Every Gifty & Co. gift guide in one place: short, hand-picked lists by interest and occasion.'
+  title: 'Gift guides | Fox & Ribbon',
+  description: 'Every Fox & Ribbon gift guide in one place: short, hand-picked lists by interest and occasion.'
 })
 </script>
 

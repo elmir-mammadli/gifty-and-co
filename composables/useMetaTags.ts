@@ -194,7 +194,7 @@ export function useMetaTags() {
     description?: string
     image?: string
   }) {
-    const title = data?.title || 'Gifty & Co | Find the Perfect Gift for Every Occasion'
+    const title = data?.title || 'Fox & Ribbon | Find the Perfect Gift for Every Occasion'
     const description = data?.description || 'Discover carefully curated gift ideas for everyone in your life. Find the perfect presents for birthdays, holidays, and special occasions.'
     
     // Basic meta tags
@@ -211,7 +211,7 @@ export function useMetaTags() {
     const websiteData = {
       '@context': 'https://schema.org',
       '@type': 'WebSite',
-      name: 'Gifty & Co',
+      name: 'Fox & Ribbon',
       description,
       url: useRuntimeConfig().public.siteUrl
     }

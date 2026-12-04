@@ -10,7 +10,7 @@ const popular = audiences[0]
     <div class="container-site py-14">
       <div class="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div>
-          <NuxtLink to="/" class="font-display text-[28px] font-extrabold">Gifty &amp; Co.</NuxtLink>
+          <NuxtLink to="/" aria-label="Fox &amp; Ribbon home"><img src="/brand/fox-ribbon-light.svg" alt="Fox &amp; Ribbon" width="604" height="120" class="h-11 w-auto" /></NuxtLink>
           <p class="mt-3 max-w-[34ch] text-[15px] leading-relaxed text-white/75">
             A small catalogue of gifts picked by a person, so choosing one takes minutes instead of an evening.
           </p>
@@ -49,10 +49,10 @@ const popular = audiences[0]
 
       <div class="mt-12 border-t border-white/20 pt-6 text-sm leading-relaxed text-white/70">
         <p class="max-w-[80ch]">
-          As an Amazon Associate, Gifty &amp; Co. earns from qualifying purchases. We don’t show prices because they
+          As an Amazon Associate, Fox &amp; Ribbon earns from qualifying purchases. We don’t show prices because they
           change; Amazon always has the current one.
         </p>
-        <p class="mt-2">&copy; {{ year }} Gifty &amp; Co.</p>
+        <p class="mt-2">&copy; {{ year }} Fox &amp; Ribbon</p>
       </div>
     </div>
   </footer>

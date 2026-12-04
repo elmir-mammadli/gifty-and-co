@@ -89,7 +89,7 @@ const find = () => {
 }
 
 setHomeMeta({
-  title: 'Gifty & Co | Good gifts, already picked',
+  title: 'Fox & Ribbon | Good gifts, already picked',
   description:
     'A hand-picked catalogue of gifts for him, her, kids and pets. Say who it’s for and what they’re into, save your favourites and check the price on Amazon.',
   image: guides.value[0]?.image
@@ -268,7 +268,7 @@ setHomeMeta({
     <!-- How it works -->
     <section class="container-site mt-16 lg:mt-24">
       <div class="rounded bg-leaf-tint p-6 sm:p-10">
-        <h2 class="section-title">How Gifty &amp; Co. works</h2>
+        <h2 class="section-title">How Fox &amp; Ribbon works</h2>
         <ol class="mt-8 grid gap-8 md:grid-cols-3">
           <li>
             <h3 class="text-[22px] leading-tight">1. Narrow it down</h3>

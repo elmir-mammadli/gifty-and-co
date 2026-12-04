@@ -10,7 +10,7 @@ useHead({ link: [{ rel: 'canonical', href: canonical }] })
 
 // Share card for any page that does not set its own (the home page, lists, search)
 const { shareImage } = useMetaTags()
-useSeoMeta({ ogSiteName: 'Gifty & Co.', twitterCard: 'summary_large_image', ...shareImage('default.png', 'Gifty & Co.: good gifts, already picked') })
+useSeoMeta({ ogSiteName: 'Fox & Ribbon', twitterCard: 'summary_large_image', ...shareImage('default.png', 'Fox & Ribbon: good gifts, already picked') })
 </script>
 
 <template>

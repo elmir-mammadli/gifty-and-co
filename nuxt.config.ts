@@ -139,6 +139,10 @@ export default defineNuxtConfig({
       htmlAttrs: { lang: 'en' },
       meta: [{ name: 'theme-color', content: '#F2B426' }],
       link: [
+        // Fox & Ribbon icon for browser tabs and home screens
+        { rel: 'icon', type: 'image/svg+xml', href: '/brand/fox.svg' },
+        { rel: 'icon', type: 'image/png', sizes: '32x32', href: '/favicon-32.png' },
+        { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
         { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
         { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' },
         // Bricolage Grotesque (display) + Hanken Grotesk (text)

@@ -1,5 +1,5 @@
 /**
- * Design tokens for Gifty & Co.
+ * Design tokens for Fox & Ribbon
  * White page, black ink, and the four logo colours, each with one role.
  */
 module.exports = {

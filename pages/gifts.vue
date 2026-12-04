@@ -47,8 +47,8 @@ const filtered = computed(() => Boolean(category.value || interest.value || quer
 const title = computed(() => (query.value ? `Gifts matching “${query.value}”` : 'All gifts'))
 
 useSeoMeta({
-  title: () => `${title.value} | Gifty & Co`,
-  description: 'Browse every gift in the Gifty & Co. catalogue. Filter by interest, save your favourites and check the price on Amazon.',
+  title: () => `${title.value} | Fox & Ribbon`,
+  description: 'Browse every gift in the Fox & Ribbon catalogue. Filter by interest, save your favourites and check the price on Amazon.',
   // Filtered views should not compete with the main catalogue page
   robots: () => (filtered.value ? 'noindex, follow' : 'index, follow')
 })

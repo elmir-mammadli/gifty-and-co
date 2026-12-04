@@ -83,7 +83,7 @@ export async function renderOgCard(card: OgCard): Promise<Buffer> {
         position: 'absolute', left: 0, top: 0, width: W, height: H,
         backgroundImage: 'linear-gradient(90deg, rgba(255,255,255,0.98) 0%, rgba(255,255,255,0.97) 46%, rgba(255,255,255,0.7) 49%, rgba(255,255,255,0.1) 100%)'
       }),
-      h('img', { position: 'absolute', left: 64, top: 52 }, undefined, { src: dataUri(logo), width: 330, height: 43 }),
+      h('img', { position: 'absolute', left: 64, top: 46 }, undefined, { src: dataUri(logo), width: 300, height: 60 }),
       h(
         'div',
         { position: 'absolute', left: 64, top: 150, width: 500, height: 340, flexDirection: 'column', justifyContent: 'center' },

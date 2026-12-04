@@ -23,7 +23,7 @@ WHY=""; [ "$CODE_CHANGED" = 1 ] && WHY="new code"; [ "$CONTENT_CHANGED" = 1 ] &&
 echo "$(date -Is) deploying ($WHY)"
 if "$HOME/deploy-gifty.sh" >/tmp/auto-deploy.out 2>&1; then
   [ -n "$CV" ] && echo "$CV" > "$STATE"
-  notify "Gifty: site redeployed ($WHY)"
+  notify "Fox & Ribbon: site redeployed ($WHY)"
 else
-  notify "Gifty: DEPLOY FAILED ($WHY): $(tail -3 /tmp/auto-deploy.out | tr '\n' ' ')"
+  notify "Fox & Ribbon: DEPLOY FAILED ($WHY): $(tail -3 /tmp/auto-deploy.out | tr '\n' ' ')"
 fi

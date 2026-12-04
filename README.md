@@ -1,6 +1,6 @@
-# Gifty and Co
+# Fox & Ribbon
 
-Welcome to **Gifty and Co**, your one-stop solution for discovering and affiliating Amazon products seamlessly. This project helps you curate and display a wide range of Amazon products on your website, making it easy for visitors to find and purchase items, while you earn affiliate commissions.
+Welcome to **Fox & Ribbon**, your one-stop solution for discovering and affiliating Amazon products seamlessly. This project helps you curate and display a wide range of Amazon products on your website, making it easy for visitors to find and purchase items, while you earn affiliate commissions.
 
 ## Table of Contents
 
@@ -23,7 +23,7 @@ Welcome to **Gifty and Co**, your one-stop solution for discovering and affiliat
 
 ## Demo
 
-Check out our [live demo](https://example.com/demo) to see Gifty and Co in action!
+Check out our [live demo](https://example.com/demo) to see Fox & Ribbon in action!
 
 ## Installation
 

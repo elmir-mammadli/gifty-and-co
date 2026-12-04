@@ -14,7 +14,7 @@ set -a; [ -f .env ] && . ./.env; set +a   # also exports CLAUDE_CODE_OAUTH_TOKEN
 AUTO_PUBLISH="${AUTO_PUBLISH:-0}"
 notify() { node --env-file=.env scripts/notify.mjs "$1" || true; }
 
-git pull --ff-only -q || { notify "Gifty: git pull failed, no guide today"; exit 1; }
+git pull --ff-only -q || { notify "Fox & Ribbon: git pull failed, no guide today"; exit 1; }
 
 DAY=$(date +%u)
 if [ "$DAY" = "1" ]; then
@@ -39,7 +39,7 @@ if [ "$AUTO_PUBLISH" = "1" ]; then
 fi
 
 LEFT=$(awk '/^## To do/{t=1;next} /^## Done/{t=0} t && /^- blog\//{n++} END{print n+0}' agents/queue.md)
-notify "Gifty daily report $(date +%F)
+notify "Fox & Ribbon daily report $(date +%F)
 $REPORT
 
 $DEPLOY

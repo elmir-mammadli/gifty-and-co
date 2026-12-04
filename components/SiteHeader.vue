@@ -51,9 +51,8 @@ const countdown = computed(() => {
 
     <!-- Main row -->
     <div class="container-site flex items-center gap-2 py-4 sm:gap-4 lg:gap-8">
-      <NuxtLink to="/" class="flex shrink-0 items-center gap-2" aria-label="Gifty & Co. home">
-        <NuxtIcon name="color" class="text-[32px] leading-none [&_svg]:!mb-0" filled />
-        <span class="font-display text-[21px] font-extrabold leading-none sm:text-[24px]">Gifty &amp; Co.</span>
+      <NuxtLink to="/" class="flex shrink-0 items-center gap-2" aria-label="Fox & Ribbon home">
+        <img src="/brand/fox-ribbon.svg" alt="Fox &amp; Ribbon" width="604" height="120" class="h-8 w-auto sm:h-10" />
       </NuxtLink>
 
       <div class="hidden flex-1 md:block">

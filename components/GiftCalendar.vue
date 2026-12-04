@@ -41,7 +41,7 @@ const addReminder = (occasion: Occasion) => {
   const ics = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//Gifty & Co//Gift calendar//EN',
+    'PRODID:-//Fox & Ribbon//Gift calendar//EN',
     'BEGIN:VEVENT',
     `UID:${occasion.slug}-${stamp(occasion.date)}@giftyand.co`,
     `DTSTAMP:${stamp(new Date())}T000000Z`,

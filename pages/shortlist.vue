@@ -21,7 +21,7 @@ const copyList = async () => {
   }
 }
 
-useSeoMeta({ title: 'Your shortlist | Gifty & Co', robots: 'noindex, follow' })
+useSeoMeta({ title: 'Your shortlist | Fox & Ribbon', robots: 'noindex, follow' })
 </script>
 
 <template>

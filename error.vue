@@ -2,7 +2,7 @@
 const props = defineProps<{ error: { statusCode?: number; statusMessage?: string } }>()
 const notFound = computed(() => props.error?.statusCode === 404)
 
-useSeoMeta({ title: () => (notFound.value ? 'Page not found | Gifty & Co' : 'Something went wrong | Gifty & Co') })
+useSeoMeta({ title: () => (notFound.value ? 'Page not found | Fox & Ribbon' : 'Something went wrong | Fox & Ribbon') })
 </script>
 
 <template>
