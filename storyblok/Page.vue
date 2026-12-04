@@ -12,12 +12,6 @@ const { data: guides } = await useGuides()
 // Gifts are numbered by their position among gifts only, so other
 // blocks in the body never throw the numbering off.
 const body = computed<any[]>(() => props.blok.body ?? [])
-// Pictures for the header: the guide's own products, falling back to its cover picture
-const collage = computed(() => {
-  const products = (props.guide?.gifts ?? []).map((gift) => gift.image).filter(Boolean)
-  const cover = props.blok.image?.filename || props.guide?.image || ''
-  return products.length >= 2 ? products.slice(0, 4) : [cover].filter(Boolean)
-})
 const gifts = computed(() => body.value.filter((item) => item.component === 'BlogItem'))
 const giftOrder = (uid: string) => gifts.value.findIndex((item) => item._uid === uid)
 
@@ -74,7 +68,7 @@ const copyLink = async () => {
 <template>
   <div v-editable="blok">
     <header class="bg-sun">
-      <div class="container-site grid gap-8 py-8 lg:grid-cols-[1fr_300px] lg:items-center lg:gap-16 lg:py-12">
+      <div class="container-site py-8 lg:py-12">
         <div>
           <Breadcrumbs :items="breadcrumbs" />
           <h1 class="mt-4 max-w-[20ch] text-[38px] leading-none sm:text-[52px] lg:text-[64px]">{{ blok.header }}</h1>
@@ -86,7 +80,6 @@ const copyLink = async () => {
             </button>
           </div>
         </div>
-        <GuideCollage v-if="collage.length" :images="collage" class="hidden lg:grid" />
       </div>
     </header>
 
