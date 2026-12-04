@@ -14,7 +14,7 @@ notify() { node --env-file=.env scripts/notify.mjs "$1" || true; }
 git fetch -q origin main || exit 0
 CODE_CHANGED=0; [ "$(git rev-parse HEAD)" != "$(git rev-parse origin/main)" ] && CODE_CHANGED=1
 
-CV=$(curl -s -m 20 "https://api.storyblok.com/v2/cdn/spaces/me?token=$STORYBLOK_TOKEN" | python3 -c "import sys,json; print(json.load(sys.stdin)['space']['version'])" 2>/dev/null || echo "")
+CV=$(curl -s -m 20 "https://api.storyblok.com/v1/cdn/spaces/me?token=$STORYBLOK_TOKEN" | python3 -c "import sys,json; print(json.load(sys.stdin)['space']['version'])" 2>/dev/null || echo "")
 CONTENT_CHANGED=0; [ -n "$CV" ] && [ "$CV" != "$(cat "$STATE" 2>/dev/null)" ] && CONTENT_CHANGED=1
 
 [ "$CODE_CHANGED" = 0 ] && [ "$CONTENT_CHANGED" = 0 ] && exit 0
