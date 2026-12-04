@@ -25,7 +25,7 @@ const api = (method, body) =>
   }).then((r) => r.json())
 const say = (text) => api('sendMessage', { chat_id: owner, text: text.slice(0, 4000), disable_web_page_preview: true })
 
-const running = () => { try { execSync('pgrep -f agents/daily.sh', { stdio: 'pipe' }); return true } catch { return false } }
+const running = () => { try { execSync('pgrep -f "[a]gents/daily.sh"', { stdio: 'pipe' }); return true } catch { return false } }
 
 function queue() {
   const md = readFileSync(`${root}agents/queue.md`, 'utf8')
