@@ -29,3 +29,4 @@ agents/drafts/*
 agents/ready/*
 agents/published/*
 !agents/*/.gitkeep
+agents/research/

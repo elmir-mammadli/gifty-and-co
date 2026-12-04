@@ -4,6 +4,7 @@
 # Needs in .env: STORYBLOK_TOKEN, STORYBLOK_PAT, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID,
 #   CLAUDE_CODE_OAUTH_TOKEN (from `claude setup-token`, so the login does not expire)
 # Needs on the VPS: node 22, pnpm, the `claude` CLI logged in (or ANTHROPIC_API_KEY set).
+# GUIDES_PER_RUN=5 drafts five guides per day instead of one.
 # AUTO_PUBLISH=1 publishes checked guides without review; leave it 0 to keep them as drafts.
 set -uo pipefail
 cd "$(dirname "$0")/.."
@@ -23,8 +24,14 @@ fi
 PUBLISH_NOTE="Create the Storyblok story as a DRAFT only."
 [ "$AUTO_PUBLISH" = "1" ] && PUBLISH_NOTE="Publish with: node --env-file=.env scripts/publish-guide.mjs --live agents/ready/<slug>.json"
 
-REPORT=$(claude -p "You are the drafter agent. Follow agents/drafter.md and agents/house-rules.md exactly. $PUBLISH_NOTE Never edit site code. Do not commit. Finish with a report of at most four lines: guide title, folder, item count, link or the reason it failed." \
+GUIDES="${GUIDES_PER_RUN:-1}"
+REPORT=""
+for i in $(seq 1 "$GUIDES"); do
+ONE=$(claude -p "You are the drafter agent. Follow agents/drafter.md and agents/house-rules.md exactly. $PUBLISH_NOTE Never edit site code. Do not commit. Finish with a report of at most four lines: guide title, folder, item count, link or the reason it failed." \
   --allowedTools "Read,Write,Edit,Bash,Glob,Grep,WebSearch,WebFetch" 2>&1 | tail -8)
+REPORT="$REPORT
+$ONE"
+done
 
 DEPLOY="not deployed (drafts only)"
 if [ "$AUTO_PUBLISH" = "1" ]; then
