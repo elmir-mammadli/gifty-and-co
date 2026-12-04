@@ -13,7 +13,8 @@ export interface OgCard {
 
 const W = 1200
 const H = 630
-const asset = async (name: string) => (await useStorage('assets:server').getItemRaw(`og/${name}`)) as Buffer
+// Bundled files come back as a Buffer in development but a plain Uint8Array in production, so normalise
+const asset = async (name: string) => Buffer.from((await useStorage('assets:server').getItemRaw(`og/${name}`)) as Uint8Array)
 const dataUri = (buf: Buffer, type = 'image/png') => `data:${type};base64,${buf.toString('base64')}`
 
 type Node = { type: string; props: Record<string, any> }

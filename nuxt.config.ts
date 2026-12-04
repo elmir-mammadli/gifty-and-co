@@ -29,6 +29,8 @@ export default defineNuxtConfig({
     storyblokToken: storyblokAccesstoken,
     public: {
       siteUrl: 'giftyand.co',
+      // Full address the site is reached on (for share images). Empty = work it out from the request.
+      siteOrigin: '',
       // Amazon Associates Store ID, added to every amazon.com link on the site
       associateTag: 'giftyandco-20',
       // Search engines may index the site only when this is true. Set NUXT_PUBLIC_INDEXABLE=true on the real domain.

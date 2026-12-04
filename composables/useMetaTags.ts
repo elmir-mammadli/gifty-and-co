@@ -3,10 +3,24 @@ import type { UseSeoMetaInput } from '@unhead/schema'
 /**
  * Composable for managing meta tags and structured data for products
  */
+/**
+ * The address people reach the site on. Behind our proxy the server sees "localhost", so prefer
+ * the configured address, then the proxy's forwarded host, and only then the request itself.
+ */
+function publicOrigin() {
+  const { siteOrigin, siteUrl } = useRuntimeConfig().public
+  if (siteOrigin) return String(siteOrigin).replace(/\/$/, '')
+  if (import.meta.client) return window.location.origin
+  const headers = useRequestHeaders(['host', 'x-forwarded-host', 'x-forwarded-proto'])
+  const host = headers['x-forwarded-host'] || headers.host
+  if (host && !/^(localhost|127\.|0\.0\.0\.0)/.test(host)) return `${headers['x-forwarded-proto'] || 'http'}://${host}`
+  return `https://${siteUrl}`
+}
+
 export function useMetaTags() {
   /** The generated 1200x630 share card, as an absolute address with its size and a text alternative. */
   function shareImage(path: string, alt: string) {
-    const image = `${useRequestURL().origin}/og/${path}`
+    const image = `${publicOrigin()}/og/${path}`
     return {
       ogImage: image,
       ogImageWidth: 1200,
