@@ -69,6 +69,8 @@ export function toGuide(story: ISbStoryData): Guide {
  * Remove a line to bring a post back. A guide listed here also returns a 404.
  */
 const hiddenGuides = new Set([
+  'blog/men/tech-and-gadgets/best-tech-gadgets-for-men-2024',
+  'blog/men/tech-and-gadgets/best-tech-gifts-for-men-this-year',
   'blog/10-best-gift-for-men-at-her-30s',
   'blog/10-best-gift-for-men-at-his-60s',
   'blog/10-best-gift-for-men-at-his-60s-birthday-test',
