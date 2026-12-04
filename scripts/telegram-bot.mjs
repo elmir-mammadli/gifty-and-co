@@ -32,7 +32,15 @@ function queue() {
   const [todo = '', done = ''] = md.split(/^## Done/m)
   const lines = (s) => s.split('\n').filter((l) => l.startsWith('- '))
   const next = lines(todo.split(/^## To do/m)[1] ?? todo)
-  return { left: next.length, done: lines(done).length, next: next.slice(0, 10) }
+  let topics = []
+  try { topics = JSON.parse(readFileSync(`${root}agents/research/topics.json`, 'utf8')) } catch {}
+  // "research:<n> | ..." becomes the topic's own title; other lines are shown as written
+  const label = (l) => {
+    const n = l.match(/research:(\d+)/)?.[1]
+    const t = n && topics[Number(n)]
+    return t ? `${n}. ${t.source_title} (${t.folder?.replace('blog/', '') ?? '?'})` : l
+  }
+  return { left: next.length, done: lines(done).length, next: next.slice(0, 10).map(label) }
 }
 
 async function handle(text) {
