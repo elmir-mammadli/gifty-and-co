@@ -89,12 +89,12 @@ export async function renderOgCard(card: OgCard): Promise<Buffer> {
         { position: 'absolute', left: 64, top: 150, width: 500, height: 340, flexDirection: 'column', justifyContent: 'center' },
         [
           card.label
-            ? h('div', { fontSize: 26, fontWeight: 600, color: '#7A5600', marginBottom: 18 }, card.label)
+            ? h('div', { fontSize: 26, fontWeight: 600, color: '#A24A08', marginBottom: 18 }, card.label)
             : h('div', {}),
           h('div', { fontFamily: 'Bricolage', fontSize: size, lineHeight: 1.04, color: '#141414' }, card.title)
         ]
       ),
-      h('div', { position: 'absolute', left: 64, bottom: 92, width: 72, height: 8, background: '#F2B426' }),
+      h('div', { position: 'absolute', left: 64, bottom: 92, width: 72, height: 8, background: '#F2852B' }),
       h('div', { position: 'absolute', left: 64, bottom: 44, fontSize: 28, fontWeight: 600, color: '#141414' }, card.site)
     ]
   )

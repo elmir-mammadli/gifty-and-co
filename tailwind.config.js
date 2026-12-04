@@ -1,6 +1,6 @@
 /**
  * Design tokens for Fox & Ribbon
- * White page, black ink, and the four logo colours, each with one role.
+ * White page, plum ink, and the logo colours, each with one role.
  */
 module.exports = {
   // Nuxt's Tailwind module scans components, pages and layouts on its own;
@@ -9,24 +9,23 @@ module.exports = {
   theme: {
     extend: {
       /**
-       * Brand colours come straight from the four blades of the logo.
-       * Each one has a single job, so colour always means something:
-       *   sun   (yellow) = the brand itself: hero blocks, highlights, active state
-       *   berry (red)    = saving: hearts and the shortlist
-       *   sky   (cyan)   = time: occasions, dates and the gift calendar
+       * Brand colours come from the fox logo: orange fur, pink bow, plum ink, cream.
+       *   sun   (orange) = the brand itself: hero blocks, highlights, active state
+       *   berry (pink)   = saving: hearts and the shortlist
+       *   sky   (gold)   = time: occasions, dates and the gift calendar
        *   leaf  (green)  = confirmation: "saved", "copied", how-it-works
        * DEFAULT is the logo colour (use as a background with ink text),
        * `ink` is a darker shade that is readable as text on white,
        * `tint` is a pale surface.
        */
       colors: {
-        ink: '#141414',
-        muted: '#5E5E58',
-        line: '#E3E1DA',
-        mist: '#F4F3EF',
-        sun: { DEFAULT: '#F2B426', dark: '#DDA016', ink: '#7A5600', tint: '#FCEFC9' },
+        ink: '#2A1A24',
+        muted: '#6B5A62',
+        line: '#E9DFD6',
+        mist: '#FAF3EC',
+        sun: { DEFAULT: '#F2852B', dark: '#DB7016', ink: '#A24A08', tint: '#FFEAD3' },
         berry: { DEFAULT: '#E41756', ink: '#B3103F', tint: '#FBD9E3' },
-        sky: { DEFAULT: '#32C6F2', ink: '#0A6688', tint: '#D6F2FC' },
+        sky: { DEFAULT: '#FFC857', ink: '#7A5600', tint: '#FFF1CC' },
         leaf: { DEFAULT: '#2CBD80', ink: '#12704A', tint: '#D5F2E5' }
       },
       fontFamily: {

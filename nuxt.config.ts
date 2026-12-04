@@ -137,7 +137,7 @@ export default defineNuxtConfig({
   app:{
     head: {
       htmlAttrs: { lang: 'en' },
-      meta: [{ name: 'theme-color', content: '#F2B426' }],
+      meta: [{ name: 'theme-color', content: '#F2852B' }],
       link: [
         // Fox & Ribbon icon for browser tabs and home screens
         { rel: 'icon', type: 'image/svg+xml', href: '/brand/fox.svg' },
