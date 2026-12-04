@@ -7,6 +7,10 @@ const route = useRoute()
 const { siteUrl } = useRuntimeConfig().public
 const canonical = computed(() => `https://${siteUrl}${route.path}`)
 useHead({ link: [{ rel: 'canonical', href: canonical }] })
+
+// Share card for any page that does not set its own (the home page, lists, search)
+const { shareImage } = useMetaTags()
+useSeoMeta({ ogSiteName: 'Gifty & Co.', twitterCard: 'summary_large_image', ...shareImage('default.png', 'Gifty & Co.: good gifts, already picked') })
 </script>
 
 <template>

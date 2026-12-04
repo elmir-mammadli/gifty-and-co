@@ -4,6 +4,19 @@ import type { UseSeoMetaInput } from '@unhead/schema'
  * Composable for managing meta tags and structured data for products
  */
 export function useMetaTags() {
+  /** The generated 1200x630 share card, as an absolute address with its size and a text alternative. */
+  function shareImage(path: string, alt: string) {
+    const image = `${useRequestURL().origin}/og/${path}`
+    return {
+      ogImage: image,
+      ogImageWidth: 1200,
+      ogImageHeight: 630,
+      ogImageType: 'image/png',
+      ogImageAlt: alt,
+      twitterImage: image,
+      twitterImageAlt: alt
+    }
+  }
   
   /**
    * Set product meta tags and structured data
@@ -25,7 +38,7 @@ export function useMetaTags() {
       description: product.description || `Check out ${product.name} and other great gift ideas`,
       ogTitle: product.name,
       ogDescription: product.description || `Check out ${product.name} and other great gift ideas`,
-      ogImage: product.image?.filename || '',
+      ...shareImage('default.png', product.name),
       twitterCard: 'summary_large_image',
     }
     
@@ -84,7 +97,8 @@ export function useMetaTags() {
       description: post.description || `Read about ${post.title} and discover great gift ideas`,
       ogTitle: post.title,
       ogDescription: post.description || `Read about ${post.title} and discover great gift ideas`,
-      ogImage: post.image?.filename || '',
+      ogType: 'article',
+      ...shareImage(post.fullSlug ? `${post.fullSlug.replace(/^blog\//, '')}.png` : 'default.png', post.title),
       twitterCard: 'summary_large_image',
     }
     
@@ -132,7 +146,7 @@ export function useMetaTags() {
       description: category.description || `Browse our selection of ${category.name} gift ideas to find the perfect present for your loved ones.`,
       ogTitle: `${category.name} Gift Ideas | Find the Perfect Present`,
       ogDescription: category.description || `Browse our selection of ${category.name} gift ideas to find the perfect present for your loved ones.`,
-      ogImage: category.image?.filename || '',
+      ...shareImage('default.png', category.name),
       twitterCard: 'summary_large_image',
     }
     
@@ -175,7 +189,7 @@ export function useMetaTags() {
       description,
       ogTitle: title,
       ogDescription: description,
-      ogImage: data?.image || '',
+      ...shareImage('default.png', title),
       twitterCard: 'summary_large_image',
     })
     
@@ -200,6 +214,7 @@ export function useMetaTags() {
   }
   
   return {
+    shareImage,
     setProductMeta,
     setBlogMeta,
     setCategoryMeta,

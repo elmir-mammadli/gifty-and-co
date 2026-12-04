@@ -25,6 +25,8 @@ export default defineNuxtConfig({
   },
   
   runtimeConfig: {
+    // Server only (never sent to the browser): used by the share-image route to read guides
+    storyblokToken: storyblokAccesstoken,
     public: {
       siteUrl: 'giftyand.co',
       // Amazon Associates Store ID, added to every amazon.com link on the site
