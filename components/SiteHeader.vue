@@ -41,11 +41,8 @@ const countdown = computed(() => {
   <header>
     <!-- Notice bar -->
     <div class="bg-ink text-white">
-      <div class="container-site flex min-h-[36px] items-center justify-between gap-4 py-1.5 text-[13px]">
+      <div class="container-site flex min-h-[36px] items-center gap-4 py-1.5 text-[13px]">
         <p class="truncate">Every gift opens on Amazon, where you see today’s price</p>
-        <NuxtLink v-if="countdown" to="/#calendar" class="hidden shrink-0 font-semibold text-sky hover:underline sm:block">
-          {{ countdown }}
-        </NuxtLink>
       </div>
     </div>
 
@@ -102,6 +99,14 @@ const countdown = computed(() => {
           active-class="!border-sun !text-ink"
         >
           {{ interest.label }}
+        </NuxtLink>
+        <NuxtLink
+          v-if="countdown"
+          to="/#calendar"
+          class="ml-auto hidden shrink-0 items-center gap-2 py-3 pl-6 text-[14px] font-semibold text-sun-ink hover:underline lg:flex"
+        >
+          <span class="size-2 rounded-full bg-sun" aria-hidden="true"></span>
+          {{ countdown }}
         </NuxtLink>
       </div>
     </nav>
