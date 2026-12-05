@@ -21,9 +21,13 @@ CONTENT_CHANGED=0; [ -n "$CV" ] && [ "$CV" != "$(cat "$STATE" 2>/dev/null)" ] &&
 
 WHY=""; [ "$CODE_CHANGED" = 1 ] && WHY="new code"; [ "$CONTENT_CHANGED" = 1 ] && WHY="${WHY:+$WHY + }new Storyblok content"
 echo "$(date -Is) deploying ($WHY)"
+CHANGES=$(node --env-file=.env scripts/deploy-diff.mjs diff 2>/dev/null || true)
 if "$HOME/deploy-gifty.sh" >/tmp/auto-deploy.out 2>&1; then
   [ -n "$CV" ] && echo "$CV" > "$STATE"
-  notify "Fox & Ribbon: site redeployed ($WHY)"
+  node --env-file=.env scripts/deploy-diff.mjs save 2>/dev/null || true
+  notify "Fox & Ribbon: site redeployed ($WHY)${CHANGES:+
+
+$CHANGES}"
 else
   notify "Fox & Ribbon: DEPLOY FAILED ($WHY): $(tail -3 /tmp/auto-deploy.out | tr '\n' ' ')"
 fi
