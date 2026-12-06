@@ -22,6 +22,8 @@ export default defineNuxtConfig({
   sitemap: {
     hostname: 'https://foxandribbon.com',
     gzip: true,
+    // Personal and search-result pages are not for search engines (shortlist is noindex and blocked in robots.txt)
+    exclude: ['/shortlist', '/search'],
   },
   
   runtimeConfig: {
