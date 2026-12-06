@@ -16,11 +16,11 @@ export default defineNuxtConfig({
   ],
 
   site: {
-    url: 'https://giftyand.co',
+    url: 'https://foxandribbon.com',
   },
 
   sitemap: {
-    hostname: 'https://giftyand.co',
+    hostname: 'https://foxandribbon.com',
     gzip: true,
   },
   
@@ -28,7 +28,7 @@ export default defineNuxtConfig({
     // Server only (never sent to the browser): used by the share-image route to read guides
     storyblokToken: storyblokAccesstoken,
     public: {
-      siteUrl: 'giftyand.co',
+      siteUrl: 'foxandribbon.com',
       // Full address the site is reached on (for share images). Empty = work it out from the request.
       siteOrigin: '',
       // Amazon Associates Store ID, added to every amazon.com link on the site

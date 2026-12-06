@@ -43,7 +43,7 @@ const addReminder = (occasion: Occasion) => {
     'VERSION:2.0',
     'PRODID:-//Fox & Ribbon//Gift calendar//EN',
     'BEGIN:VEVENT',
-    `UID:${occasion.slug}-${stamp(occasion.date)}@giftyand.co`,
+    `UID:${occasion.slug}-${stamp(occasion.date)}@foxandribbon.com`,
     `DTSTAMP:${stamp(new Date())}T000000Z`,
     `DTSTART;VALUE=DATE:${stamp(day)}`,
     `DTEND;VALUE=DATE:${stamp(new Date(day.getTime() + DAY))}`,
