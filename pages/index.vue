@@ -244,8 +244,8 @@ setHomeMeta({
         <div class="grid gap-4 lg:grid-cols-[1fr_1.2fr] lg:items-end">
           <h2 class="section-title">Never order a gift the night before again</h2>
           <p class="max-w-[52ch] text-[17px] leading-relaxed text-ink/75">
-            The next occasions, with the date to order by so it arrives in time. Add a reminder and your calendar
-            will nudge you.
+            The next occasions, with the date to order by so it arrives in time. Pick one to see the gifts and guides
+            for it.
           </p>
         </div>
         <GiftCalendar class="mt-9" />

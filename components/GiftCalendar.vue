@@ -1,12 +1,10 @@
 <script setup lang="ts">
 /**
- * The next gift occasions, with a date to order by and a calendar reminder.
+ * The next gift occasions, with a date to order by and a link to their gifts.
  * The server renders names only (so cached HTML never shows a stale
  * countdown); the browser fills in dates once it knows today's date.
  */
 const occasions = ref<Occasion[]>(occasionList)
-const siteUrl = `https://${useRuntimeConfig().public.siteUrl}`
-const { show } = useNotice()
 
 onMounted(() => {
   occasions.value = upcomingOccasions(new Date())
@@ -32,34 +30,8 @@ const countdown = (days: number) => {
   return `${days} days to go`
 }
 
-const stamp = (date: Date) => date.toISOString().slice(0, 10).replace(/-/g, '')
-
-/** Download an all-day calendar event on the "order by" date. */
-const addReminder = (occasion: Occasion) => {
-  if (!occasion.date) return
-  const day = orderBy(occasion.date)
-  const ics = [
-    'BEGIN:VCALENDAR',
-    'VERSION:2.0',
-    'PRODID:-//Fox & Ribbon//Gift calendar//EN',
-    'BEGIN:VEVENT',
-    `UID:${occasion.slug}-${stamp(occasion.date)}@foxandribbon.com`,
-    `DTSTAMP:${stamp(new Date())}T000000Z`,
-    `DTSTART;VALUE=DATE:${stamp(day)}`,
-    `DTEND;VALUE=DATE:${stamp(new Date(day.getTime() + DAY))}`,
-    `SUMMARY:Order a gift for ${occasion.name}`,
-    `DESCRIPTION:${occasion.name} is on ${formatDate(occasion.date)}. Gift ideas: ${siteUrl}/gifts`,
-    'END:VEVENT',
-    'END:VCALENDAR'
-  ].join('\r\n')
-
-  const link = document.createElement('a')
-  link.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }))
-  link.download = `${occasion.slug}-gift-reminder.ics`
-  link.click()
-  URL.revokeObjectURL(link.href)
-  show({ message: `Reminder for ${occasion.name} downloaded. Open it to add it to your calendar.` }, 5000)
-}
+// Each occasion opens the catalogue filtered to its gifts and guides
+const shopLink = (occasion: Occasion) => ({ path: '/gifts', query: { q: occasion.query } })
 </script>
 
 <template>
@@ -84,7 +56,7 @@ const addReminder = (occasion: Occasion) => {
         </div>
         <h3 class="mt-4 text-[26px] leading-tight">{{ occasion.name }}</h3>
         <p class="mt-1 text-[14px] font-medium text-ink/70">{{ occasion.note }}</p>
-        <div class="mt-3 min-h-[78px] text-[15px] leading-relaxed text-ink/80 tabular-nums">
+        <div class="mb-5 mt-3 min-h-[78px] text-[15px] leading-relaxed text-ink/80 tabular-nums">
           <template v-if="occasion.date">
             <template v-if="(occasion.daysAway ?? 0) <= SOON">
               <p class="font-bold" :class="index === 0 ? 'text-ink' : 'text-sky-ink'">{{ countdown(occasion.daysAway ?? 0) }}</p>
@@ -95,27 +67,21 @@ const addReminder = (occasion: Occasion) => {
             <p v-else>Order now to have it in time</p>
           </template>
         </div>
-        <button
-          v-if="occasion.date && (occasion.daysAway ?? 0) > 7"
-          type="button"
-          class="mt-4 self-start text-left text-[14px] font-bold underline decoration-ink/30 decoration-2 underline-offset-4 hover:decoration-ink"
-          @click="addReminder(occasion)"
-        >
-          Add a reminder to my calendar
-        </button>
         <NuxtLink
-          v-else-if="occasion.date"
-          to="/gifts"
-          class="mt-4 self-start text-[14px] font-bold underline decoration-ink/30 decoration-2 underline-offset-4 hover:decoration-ink"
+          :to="shopLink(occasion)"
+          class="mt-auto inline-flex items-center gap-1.5 self-start rounded px-4 py-2.5 text-[14px] font-bold"
+          :class="index === 0 && occasion.date ? 'bg-ink text-white hover:bg-ink/85' : 'bg-sun text-ink hover:bg-sun-dark'"
         >
-          See gifts
+          Shop {{ occasion.name }} gifts
+          <span aria-hidden="true">&rarr;</span>
         </NuxtLink>
       </li>
     </ol>
 
     <h3 class="mt-12 text-[24px] leading-tight">The rest of the year</h3>
     <ol class="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-      <li v-for="occasion in later" :key="occasion.name" class="flex items-center gap-3 rounded bg-white p-3">
+      <li v-for="occasion in later" :key="occasion.name">
+        <NuxtLink :to="shopLink(occasion)" class="group flex items-center gap-3 rounded bg-white p-3 hover:ring-2 hover:ring-sun">
         <img
           :src="`/images/occasions/small/${occasion.slug}.png`"
           alt=""
@@ -125,23 +91,14 @@ const addReminder = (occasion: Occasion) => {
           class="h-14 w-[74px] shrink-0 object-contain"
         />
         <div class="min-w-0 flex-1">
-          <p class="truncate text-[16px] font-bold leading-snug">{{ occasion.name }}</p>
+          <p class="truncate text-[16px] font-bold leading-snug">{{ occasion.name }} gifts</p>
           <p class="truncate text-[13px] text-ink/70">{{ occasion.note }}</p>
           <p v-if="occasion.date" class="text-[13px] font-semibold text-sky-ink tabular-nums">
             {{ (occasion.daysAway ?? 0) <= SOON ? `${shortDate(occasion.date)}, in ${occasion.daysAway} days` : formatDate(occasion.date) }}
           </p>
         </div>
-        <button
-          v-if="occasion.date"
-          type="button"
-          class="flex size-10 shrink-0 items-center justify-center rounded border border-line hover:border-ink"
-          :aria-label="`Add a reminder for ${occasion.name}`"
-          @click="addReminder(occasion)"
-        >
-          <svg class="size-5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-            <path d="M10 3a4.5 4.5 0 0 0-4.5 4.5c0 4-1.5 5-1.5 5h12s-1.5-1-1.5-5A4.5 4.5 0 0 0 10 3ZM8.3 15.5a1.8 1.8 0 0 0 3.4 0" stroke-linecap="round" stroke-linejoin="round" />
-          </svg>
-        </button>
+          <span class="flex size-10 shrink-0 items-center justify-center rounded border border-line text-[18px] group-hover:border-ink" aria-hidden="true">&rarr;</span>
+        </NuxtLink>
       </li>
     </ol>
   </div>
