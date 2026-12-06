@@ -21,6 +21,8 @@ interface Entry {
   /** Lower-cased words of the title, for prefix matching */
   words: string[]
   text: string
+  /** Ranks a main section above its sub-sections when both match equally */
+  boost?: number
 }
 
 const normalise = (value: string) =>
@@ -82,7 +84,7 @@ const buildIndex = defineCachedFunction(
     const sections: Entry[] = []
     for (const category of categories) {
       const label = audienceLabel[category.slug] ?? category.title
-      sections.push(entry(category.title, { path: `/blog/${category.slug}`, note: 'Section' }, label))
+      sections.push(entry(category.title, { path: `/blog/${category.slug}`, note: 'Section', boost: 1 }, label))
       for (const sub of category.subcategories) {
         sections.push(entry(`${sub.label}`, { path: `/blog/${category.slug}/${sub.slug}`, note: label }, `${label} ${category.title}`))
       }
@@ -97,13 +99,24 @@ const buildIndex = defineCachedFunction(
 
     return { guides, gifts: [...gifts.values()], sections, occasions, words }
   },
-  { maxAge: 600, name: 'search-index-v1', getKey: () => 'all' }
+  { maxAge: 600, name: 'search-index-v3', getKey: () => 'all' }
 )
+
+// Words that say nothing about what someone wants
+const FILLER = new Set(['gift', 'gifts', 'for', 'the', 'a', 'an', 'and', 'to', 'of', 'my', 'your', 'best', 'ideas', 'idea'])
+// Everyday words people type for the words the site uses
+const SAME: Record<string, string[]> = {
+  dad: ['father', 'dads'], father: ['dad'], mom: ['mother', 'mum', 'moms'], mum: ['mother', 'mom'], mother: ['mom'],
+  him: ['men', 'man', 'boyfriend', 'husband'], her: ['women', 'woman', 'girlfriend', 'wife'], men: ['him'], women: ['her'],
+  xmas: ['christmas'], bf: ['boyfriend'], gf: ['girlfriend'], kid: ['kids', 'child'], dog: ['dogs'], cat: ['cats']
+}
+const matches = (item: Entry, term: string) =>
+  [term, ...(SAME[term] ?? [])].some((t) => item.words.some((word) => word.startsWith(t)))
 
 /** 3: the title starts with the query, 2: every query word starts a title word, 1: every word appears somewhere. */
 function score(item: Entry, query: string, terms: string[]) {
   if (item.text.startsWith(query)) return 3
-  if (terms.every((term) => item.words.some((word) => word.startsWith(term)))) return 2
+  if (terms.every((term) => matches(item, term))) return 2
   if (terms.every((term) => item.text.includes(term))) return 1
   return 0
 }
@@ -112,7 +125,7 @@ function best(items: Entry[], query: string, terms: string[], limit: number) {
   return items
     .map((item) => ({ item, points: score(item, query, terms) }))
     .filter((hit) => hit.points > 0)
-    .sort((a, b) => b.points - a.points || a.item.title.length - b.item.title.length)
+    .sort((a, b) => b.points - a.points || (b.item.boost ?? 0) - (a.item.boost ?? 0) || a.item.title.length - b.item.title.length)
     .slice(0, limit)
     .map(({ item }) => ({ title: item.title, path: item.path, gift: item.gift, note: item.note, image: item.image }))
 }
@@ -122,9 +135,11 @@ export default defineEventHandler(async (event) => {
   if (query.length < 2) return { completions: [], guides: [], gifts: [], sections: [], occasions: [] }
 
   const index = await buildIndex(useRuntimeConfig(event).storyblokToken as string)
-  const terms = query.split(' ')
-  const last = terms[terms.length - 1]
-  const head = terms.slice(0, -1).join(' ')
+  const typed = query.split(' ')
+  const last = typed[typed.length - 1]
+  const head = typed.slice(0, -1).join(' ')
+  const meaningful = typed.filter((term) => !FILLER.has(term))
+  const terms = meaningful.length ? meaningful : typed
 
   // Finish the word being typed, keeping the words before it
   const completions = index.words
