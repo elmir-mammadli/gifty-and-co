@@ -5,6 +5,7 @@ men, women, kids, anyone, men, women, kids, anyone ... with a pets topic only ev
 Lines that are not research:<n> stay at the top in their current order.
   python3 scripts/reorder-queue.py            # rewrite the queue (keeps queue.md.bak)
   python3 scripts/reorder-queue.py --dry-run  # print the first 30 and the counts
+  python3 scripts/reorder-queue.py --first christmas,stocking,santa   # those topics go first, still taking turns
 """
 import json, re, sys, shutil, collections
 from pathlib import Path
@@ -14,8 +15,8 @@ queue_path = root / 'agents/queue.md'
 topics = json.loads((root / 'agents/research/topics.json').read_text())
 
 def words(s): return set(re.findall(r"[a-z]+", s.lower().replace('’', "'").replace("'s", '')))
-MEN = {'him', 'men', 'man', 'dad', 'dads', 'father', 'fathers', 'husband', 'boyfriend', 'groom', 'groomsmen', 'guy', 'guys', 'grandpa', 'brother', 'son', 'mens'}
-WOMEN = {'her', 'women', 'woman', 'mom', 'moms', 'mother', 'mothers', 'wife', 'girlfriend', 'bride', 'bridesmaid', 'bridesmaids', 'sister', 'grandma', 'daughter', 'lady', 'ladies', 'womens', 'bachelorette'}
+MEN = {'him', 'men', 'man', 'dad', 'dads', 'father', 'fathers', 'husband', 'husbands', 'boyfriend', 'boyfriends', 'groom', 'groomsmen', 'guy', 'guys', 'grandpa', 'brother', 'son', 'mens'}
+WOMEN = {'her', 'women', 'woman', 'mom', 'moms', 'mother', 'mothers', 'wife', 'wives', 'girlfriend', 'girlfriends', 'bride', 'bridesmaid', 'bridesmaids', 'sister', 'grandma', 'daughter', 'lady', 'ladies', 'womens', 'bachelorette'}
 KIDS = {'kid', 'kids', 'boy', 'boys', 'girl', 'girls', 'baby', 'babies', 'toddler', 'toddlers', 'teen', 'teens', 'tween', 'tweens', 'child', 'children', 'newborn', 'toys', 'toy', 'preschool'}
 PETS = {'dog', 'dogs', 'cat', 'cats', 'pet', 'pets', 'puppy', 'horse', 'horses', 'animal', 'animals'}
 
@@ -59,19 +60,34 @@ for a, items in groups.items():
     groups[a] = mixed
 
 order = ['men', 'women', 'kids', 'anyone']
-out, slot = [], 0
-while any(groups.values()):
-    slot += 1
-    pick = 'pets' if slot % 10 == 0 and groups['pets'] else None
-    if not pick:
-        live = [a for a in order if groups[a]]
-        pick = live[(slot - 1) % len(live)] if live else 'pets'
-    out.append(groups[pick].pop(0))
+
+def rotate(groups):
+    out, slot = [], 0
+    while any(groups.values()):
+        slot += 1
+        pick = 'pets' if slot % 10 == 0 and groups['pets'] else None
+        if not pick:
+            live = [a for a in order if groups[a]]
+            pick = live[(slot - 1) % len(live)] if live else 'pets'
+        out.append(groups[pick].pop(0))
+    return out
+
+first_words = []
+if '--first' in sys.argv:
+    first_words = [w.strip().lower() for w in sys.argv[sys.argv.index('--first') + 1].split(',') if w.strip()]
+def is_first(line):
+    title = topics[int(re.match(r'- research:(\d+)', line).group(1))]['source_title'].lower()
+    return any(w in title for w in first_words)
+front = collections.defaultdict(list, {a: [l for l in ls if is_first(l)] for a, ls in groups.items()})
+back = collections.defaultdict(list, {a: [l for l in ls if not is_first(l)] for a, ls in groups.items()})
+front_out = rotate(front)
+out = front_out + rotate(back)
+if first_words: print('moved to the front:', len(front_out))
 
 counts = collections.Counter(audience(topics[int(re.match(r'- research:(\d+)', l).group(1))]) for l in out)
 print('per audience:', dict(counts), '| other lines kept on top:', len(other))
 if '--dry-run' in sys.argv:
-    for l in out[:30]:
+    for l in out[:30] if not first_words else out[:len(front_out) + 2]:
         n = int(re.match(r'- research:(\d+)', l).group(1))
         print(f"{audience(topics[n]):7} {n:5} {topics[n]['source_title'][:70]}")
     sys.exit(0)
