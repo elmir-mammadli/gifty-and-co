@@ -86,6 +86,8 @@ export default defineNuxtConfig({
       // Guides are found by crawling links from the homepage.
       // ('/blog/*' is not a pattern here; it was requested as a literal URL and failed the build.)
       routes: ['/'],
+      // The catalogue depends on its query string (?for=, ?into=, ?occasion=), so it is rendered per request
+      ignore: ['/gifts'],
     },
     // Caching is production-only. In development it serves stale pages and
     // makes the browser hold on to old CSS and JS.
