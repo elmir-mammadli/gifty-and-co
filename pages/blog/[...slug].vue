@@ -32,7 +32,15 @@ if (guide && !story) {
 }
 
 // Listing: the gifts and guides filed under this section
-const listedGuides = computed(() => guides.value.filter((item) => item.slug.startsWith(`${fullSlug}/`)))
+const listedGuides = computed(() => {
+  if (category?.slug === 'trending' && !subcategorySlug) {
+    // Guides marked trending; until there are some, the newest guides
+    const flagged = guides.value.filter((item) => item.trending)
+    if (flagged.length) return flagged
+    return [...guides.value].sort((a, b) => (b.date ?? '').localeCompare(a.date ?? '')).slice(0, 12)
+  }
+  return guides.value.filter((item) => item.slug.startsWith(`${fullSlug}/`))
+})
 const listed = listedGuides
 const listedGifts = computed(() => collectGifts(listedGuides.value))
 const sectionLabel = subcategorySlug ? subcategoryLabel(category?.slug, subcategorySlug) : ''
