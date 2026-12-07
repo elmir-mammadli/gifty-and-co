@@ -31,7 +31,7 @@ const countdown = (days: number) => {
 }
 
 // Each occasion opens the catalogue filtered to its gifts and guides
-const shopLink = (occasion: Occasion) => ({ path: '/gifts', query: { q: occasion.query } })
+const shopLink = (occasion: Occasion) => ({ path: '/gifts', query: { occasion: occasion.slug } })
 </script>
 
 <template>

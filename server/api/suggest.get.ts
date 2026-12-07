@@ -91,7 +91,7 @@ const buildIndex = defineCachedFunction(
     }
 
     const occasions = occasionList.map((o) =>
-      entry(`${o.name} gifts`, { path: `/gifts?q=${encodeURIComponent(o.query)}`, note: o.note }, o.query)
+      entry(`${o.name} gifts`, { path: `/gifts?occasion=${o.slug}`, note: o.note }, o.query)
     )
 
     // The most used words, for completing a half-typed word ("coff" -> "coffee")
@@ -99,7 +99,7 @@ const buildIndex = defineCachedFunction(
 
     return { guides, gifts: [...gifts.values()], sections, occasions, words }
   },
-  { maxAge: 600, name: 'search-index-v3', getKey: () => 'all' }
+  { maxAge: 600, name: 'search-index-v4', getKey: () => 'all' }
 )
 
 // Words that say nothing about what someone wants

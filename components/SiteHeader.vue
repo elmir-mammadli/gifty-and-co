@@ -28,7 +28,7 @@ const links = [
 ]
 
 // Christmas from autumn until the day itself; the rest of the year, the next occasion on the calendar
-const christmas = { name: 'Christmas', query: 'christmas', line: 'Gifts for everyone on your list, picked and ready' }
+const christmas = { name: 'Christmas', slug: 'christmas', query: 'christmas', line: 'Gifts for everyone on your list, picked and ready' }
 const promoOccasion = ref<Occasion | null>(null)
 onMounted(() => {
   const next = upcomingOccasions(new Date())
@@ -37,7 +37,7 @@ onMounted(() => {
 const promo = computed(() => {
   const o = promoOccasion.value
   if (!o || o.slug === 'christmas') return christmas
-  return { name: o.name, query: o.query, line: `${o.note}, picked and ready` }
+  return { name: o.name, slug: o.slug, query: o.query, line: `${o.note}, picked and ready` }
 })
 const promoDays = computed(() => promoOccasion.value?.daysAway ?? null)
 
@@ -62,7 +62,7 @@ const countdown = computed(() => {
           <span class="hidden sm:inline"> · {{ promo.line }}</span>
         </p>
         <NuxtLink
-          :to="{ path: '/gifts', query: { q: promo.query } }"
+          :to="{ path: '/gifts', query: { occasion: promo.slug } }"
           class="shrink-0 rounded bg-sun px-3 py-1.5 text-[13px] font-bold text-ink hover:bg-sun-dark sm:text-[14px]"
         >
           Shop {{ promo.name }} gifts
