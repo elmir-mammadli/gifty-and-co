@@ -17,7 +17,13 @@ exec 8>/tmp/fox-daily.lock; flock -n 8 || { echo "$(date -Is) another run is act
 AUTO_PUBLISH="${AUTO_PUBLISH:-0}"
 notify() { node --env-file=.env scripts/notify.mjs "$1" || true; }
 
-git pull --ff-only -q || { notify "Fox & Ribbon: git pull failed, no guide today"; exit 1; }
+# The 5-minute auto-deploy also fetches; if both fetch at once one fails, so try a few times
+pulled=0
+for try in 1 2 3; do
+  git fetch -q origin main && git merge --ff-only -q origin/main && { pulled=1; break; }
+  sleep 20
+done
+[ "$pulled" = 1 ] || { notify "Fox & Ribbon: git pull failed, no guide today"; exit 1; }
 
 DAY=$(date +%u)
 PLANNED="$HOME/.fox-planner-ran"
