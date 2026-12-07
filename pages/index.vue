@@ -59,8 +59,10 @@ const interests = computed(() =>
 const audience = ref('')
 const interest = ref('')
 const keyword = ref('')
+const showAllInterests = ref(false)
 watch(audience, () => {
   interest.value = ''
+  showAllInterests.value = false
 })
 
 // With an audience chosen, offer its departments; otherwise the ones that already hold gifts
@@ -71,6 +73,18 @@ const interestOptions = computed(() => {
   for (const gift of gifts.value) for (const entry of gift.interests) seen.set(entry.slug, { slug: entry.slug, label: entry.label })
   return [...seen.values()]
 })
+
+// A short row of interests; the rest behind "More" so the finder stays compact
+const INTEREST_LIMIT = 7
+const visibleInterests = computed(() => {
+  const all = interestOptions.value
+  if (showAllInterests.value || all.length <= INTEREST_LIMIT + 1) return all
+  const shown = all.slice(0, INTEREST_LIMIT)
+  const picked = all.find((option) => option.slug === interest.value)
+  if (picked && !shown.includes(picked)) shown.push(picked)
+  return shown
+})
+const hiddenInterestCount = computed(() => interestOptions.value.length - visibleInterests.value.length)
 
 const matchCount = computed(
   () =>
@@ -91,7 +105,7 @@ const find = () => {
 setHomeMeta({
   title: 'Fox & Ribbon | Good gifts, already picked',
   description:
-    'A hand-picked catalogue of gifts for him, her, kids and pets. Say who it’s for and what they’re into, save your favourites and check the price on Amazon.',
+    'A hand-picked catalogue of gifts for him, her, kids and pets. Say who it’s for and what they’re into, and save your favourites.',
   image: guides.value[0]?.image
 })
 </script>
@@ -101,17 +115,17 @@ setHomeMeta({
     <!-- Finder -->
     <section class="bg-sun">
       <div class="container-site grid gap-10 py-10 lg:grid-cols-[1.15fr_1fr] lg:items-center lg:gap-16 lg:py-16">
-        <div>
+        <div class="min-w-0">
           <h1 class="text-[46px] leading-[0.98] sm:text-[64px] xl:text-[80px]">Good gifts, already picked</h1>
           <p class="mt-5 max-w-[48ch] text-[18px] font-medium leading-relaxed sm:text-[20px]">
-            A small catalogue for the people you buy for, pets included. Say who it’s for and what they’re into,
-            save the ones you like, then check the price on Amazon.
+            Hand-picked gifts for everyone you buy for, pets included. Say who it’s for and what they’re into,
+            then save the ones you like.
           </p>
 
           <form action="/gifts" method="get" class="mt-8 rounded bg-white p-5 sm:p-6" @submit.prevent="find">
-            <fieldset>
+            <fieldset class="min-w-0">
               <legend class="text-[15px] font-bold">Who’s it for?</legend>
-              <div class="mt-3 flex flex-wrap gap-2">
+              <div class="-mx-5 mt-3 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
                 <label class="chip" :class="audience === '' ? 'chip-active' : ''">
                   <input v-model="audience" type="radio" name="for" value="" class="sr-only" />
                   Anyone
@@ -128,15 +142,15 @@ setHomeMeta({
               </div>
             </fieldset>
 
-            <fieldset class="mt-5">
+            <fieldset class="mt-5 min-w-0">
               <legend class="text-[15px] font-bold">What are they into?</legend>
-              <div class="mt-3 flex flex-wrap gap-2">
+              <div class="-mx-5 mt-3 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
                 <label class="chip" :class="interest === '' ? 'chip-active' : ''">
                   <input v-model="interest" type="radio" name="into" value="" class="sr-only" />
                   Anything
                 </label>
                 <label
-                  v-for="option in interestOptions"
+                  v-for="option in visibleInterests"
                   :key="option.slug"
                   class="chip"
                   :class="interest === option.slug ? 'chip-active' : ''"
@@ -144,6 +158,15 @@ setHomeMeta({
                   <input v-model="interest" type="radio" name="into" :value="option.slug" class="sr-only" />
                   {{ option.label }}
                 </label>
+                <button
+                  v-if="hiddenInterestCount > 0"
+                  type="button"
+                  class="chip border-dashed"
+                  :aria-label="`Show ${hiddenInterestCount} more interests`"
+                  @click="showAllInterests = true"
+                >
+                  +{{ hiddenInterestCount }} more
+                </button>
               </div>
             </fieldset>
 
@@ -156,7 +179,7 @@ setHomeMeta({
                   type="search"
                   name="q"
                   autocomplete="off"
-                  placeholder="Add a keyword, like “coffee” (optional)"
+                  placeholder="Keyword, like “coffee”"
                   class="field"
                 />
               </div>
@@ -285,9 +308,9 @@ setHomeMeta({
             </p>
           </li>
           <li>
-            <h3 class="text-[22px] leading-tight">3. Buy on Amazon</h3>
+            <h3 class="text-[22px] leading-tight">3. Buy from the shop</h3>
             <p class="mt-2 text-[16px] leading-relaxed text-ink/75">
-              Each gift opens on Amazon, where you see the current price and delivery date. If you buy, we earn a
+              Each gift opens at the shop that sells it, where you see the current price and delivery date. If you buy, we earn a
               small commission at no extra cost to you.
             </p>
           </li>

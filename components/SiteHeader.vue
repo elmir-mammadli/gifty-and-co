@@ -27,6 +27,20 @@ const links = [
   { label: 'Gift calendar', to: '/#calendar' }
 ]
 
+// Christmas from autumn until the day itself; the rest of the year, the next occasion on the calendar
+const christmas = { name: 'Christmas', query: 'christmas', line: 'Gifts for everyone on your list, picked and ready' }
+const promoOccasion = ref<Occasion | null>(null)
+onMounted(() => {
+  const next = upcomingOccasions(new Date())
+  promoOccasion.value = next.find((o) => o.slug === 'christmas' && (o.daysAway ?? 99) <= 75) ?? next[0] ?? null
+})
+const promo = computed(() => {
+  const o = promoOccasion.value
+  if (!o || o.slug === 'christmas') return christmas
+  return { name: o.name, query: o.query, line: `${o.note}, picked and ready` }
+})
+const promoDays = computed(() => promoOccasion.value?.daysAway ?? null)
+
 const countdown = computed(() => {
   const occasion = nextOccasion.value
   if (!occasion) return ''
@@ -39,10 +53,20 @@ const countdown = computed(() => {
 
 <template>
   <header>
-    <!-- Notice bar -->
+    <!-- Seasonal bar: the next big occasion and a way into its gifts -->
     <div class="bg-ink text-white">
-      <div class="container-site flex min-h-[36px] items-center gap-4 py-1.5 text-[13px]">
-        <p class="truncate">Every gift opens on Amazon, where you see today’s price</p>
+      <div class="container-site flex min-h-[44px] items-center justify-between gap-3 py-1.5 text-[14px]">
+        <p class="min-w-0 truncate">
+          <span class="font-bold text-sun">{{ promo.name }}</span>
+          <span v-if="promoDays !== null" class="tabular-nums">&nbsp;{{ promoDays === 0 ? 'is today' : promoDays === 1 ? 'is tomorrow' : `is in ${promoDays} days` }}</span>
+          <span class="hidden sm:inline"> · {{ promo.line }}</span>
+        </p>
+        <NuxtLink
+          :to="{ path: '/gifts', query: { q: promo.query } }"
+          class="shrink-0 rounded bg-sun px-3 py-1.5 text-[13px] font-bold text-ink hover:bg-sun-dark sm:text-[14px]"
+        >
+          Shop {{ promo.name }} gifts
+        </NuxtLink>
       </div>
     </div>
 
@@ -76,6 +100,11 @@ const countdown = computed(() => {
       >
         {{ mobileOpen ? 'Close' : 'Menu' }}
       </button>
+    </div>
+
+    <!-- Search stays in view on phones -->
+    <div class="container-site pb-3 md:hidden">
+      <SearchBox input-id="mobile-search" placeholder="Search gifts, guides and occasions" />
     </div>
 
     <!-- Department row -->
@@ -114,8 +143,7 @@ const countdown = computed(() => {
     <!-- Mobile menu -->
     <div v-show="mobileOpen" id="mobile-menu" class="border-y border-line md:hidden">
       <div class="container-site py-4">
-        <SearchBox input-id="mobile-search" />
-        <nav aria-label="Mobile" class="mt-3">
+        <nav aria-label="Mobile">
           <NuxtLink v-for="link in links" :key="link.to" :to="link.to" class="block border-b border-line py-3 text-[17px] font-bold">
             {{ link.label }}
           </NuxtLink>
