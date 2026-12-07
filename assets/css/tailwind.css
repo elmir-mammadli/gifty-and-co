@@ -69,7 +69,7 @@
 
   /* Filter chip: a link or radio label that shows whether it is selected */
   .chip {
-    @apply inline-flex cursor-pointer items-center gap-2 whitespace-nowrap rounded border-2 border-ink/15 bg-white px-3.5 py-2 text-[15px] font-semibold text-ink transition-colors hover:border-ink;
+    @apply relative inline-flex cursor-pointer items-center gap-2 whitespace-nowrap rounded border-2 border-ink/15 bg-white px-3.5 py-2 text-[15px] font-semibold text-ink transition-colors hover:border-ink;
   }
 
   .chip-active {
