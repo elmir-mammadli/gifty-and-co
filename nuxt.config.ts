@@ -141,7 +141,11 @@ export default defineNuxtConfig({
   app:{
     head: {
       htmlAttrs: { lang: 'en' },
-      meta: [{ name: 'theme-color', content: '#F2852B' }],
+      meta: [
+        { name: 'theme-color', content: '#F2852B' },
+        // Pinterest website claim for the @foxandribbon account
+        { name: 'p:domain_verify', content: 'f88cbdfb067a7abeeffcfcdce0894db7' }
+      ],
       link: [
         // Fox & Ribbon icon for browser tabs and home screens
         { rel: 'icon', type: 'image/svg+xml', href: '/brand/fox.svg' },
