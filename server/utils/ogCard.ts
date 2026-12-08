@@ -109,3 +109,93 @@ export async function renderOgCard(card: OgCard): Promise<Buffer> {
   })
   return new Resvg(svg, { fitTo: { mode: 'width', value: W } }).render().asPng()
 }
+
+/** A tall Pinterest pin (1000 x 1500). Three layouts, so one guide can be pinned several times without repeating itself. */
+export interface PinCard {
+  title: string
+  label?: string
+  images: string[]
+  site: string
+  /** 1, 2 or 3 */
+  variant: number
+}
+
+const PW = 1000
+const PH = 1500
+
+const tile = (src: string | undefined, left: number, top: number, size: number, rotate = 0): Node =>
+  h(
+    'div',
+    {
+      position: 'absolute', left, top, width: size, height: size,
+      background: '#FFFFFF', borderRadius: 18, alignItems: 'center', justifyContent: 'center',
+      padding: Math.round(size * 0.07), transform: rotate ? `rotate(${rotate}deg)` : undefined,
+      boxShadow: '0 6px 24px rgba(42,26,36,0.12)'
+    },
+    src ? h('img', { objectFit: 'contain' }, undefined, { src, width: Math.round(size * 0.86), height: Math.round(size * 0.86) }) : undefined
+  )
+
+export async function renderPinCard(card: PinCard): Promise<Buffer> {
+  const [display, text, logo] = await Promise.all([asset('bricolage-800.woff'), asset('hanken-600.woff'), asset('logo.png')])
+  const pics = card.images
+  const pic = (i: number) => (pics.length ? pics[i % pics.length] : undefined)
+  const titleSize = card.title.length <= 40 ? 84 : card.title.length <= 70 ? 70 : 60
+  const brand = (left: number, top: number) => h('img', { position: 'absolute', left, top }, undefined, { src: dataUri(logo), width: 260, height: 52 })
+  const titleBlock = (top: number, color: string, labelColor: string, height: number) =>
+    h('div', { position: 'absolute', left: 70, top, width: PW - 140, height, flexDirection: 'column', justifyContent: 'center' }, [
+      card.label ? h('div', { fontSize: 34, fontWeight: 600, color: labelColor, marginBottom: 20 }, card.label) : h('div', {}),
+      h('div', { fontFamily: 'Bricolage', fontSize: titleSize, lineHeight: 1.02, color }, card.title)
+    ])
+  const footer = (color: string) => h('div', { position: 'absolute', left: 70, bottom: 56, fontSize: 34, fontWeight: 600, color }, card.site)
+
+  let children: Node[]
+  if (card.variant === 2) {
+    // Six products on cream at the top, the title on orange below
+    const size = 270
+    const xs = [70, 365, 660]
+    children = [
+      h('div', { position: 'absolute', left: 0, top: 0, width: PW, height: PH, background: '#FAF3EC' }),
+      ...[0, 1, 2, 3, 4, 5].map((i) => tile(pic(i), xs[i % 3], i < 3 ? 70 : 370, size, i % 2 ? 2 : -2)),
+      h('div', { position: 'absolute', left: 0, top: 700, width: PW, height: PH - 700, background: '#F2852B' }),
+      titleBlock(760, '#2A1A24', '#2A1A24', 520),
+      brand(70, 1340),
+      h('div', { position: 'absolute', right: 70, bottom: 64, fontSize: 30, fontWeight: 600, color: '#2A1A24' }, card.site)
+    ]
+  } else if (card.variant === 3) {
+    // One big product with three small ones, the title on plum ink
+    children = [
+      h('div', { position: 'absolute', left: 0, top: 0, width: PW, height: PH, background: '#2A1A24' }),
+      tile(pic(0), 70, 110, 560, -2),
+      tile(pic(1), 660, 110, 270, 3),
+      tile(pic(2), 660, 400, 270, -3),
+      tile(pic(3), 400, 640, 250, 3),
+      titleBlock(900, '#FFFFFF', '#FFC857', 420),
+      h('div', { position: 'absolute', left: 70, bottom: 120, width: 90, height: 10, background: '#F2852B' }),
+      footer('#FFFFFF')
+    ]
+  } else {
+    // Title on white at the top, a 2 x 2 grid of products below
+    const size = 400
+    children = [
+      h('div', { position: 'absolute', left: 0, top: 0, width: PW, height: PH, background: '#FFFFFF' }),
+      brand(70, 64),
+      titleBlock(150, '#2A1A24', '#A24A08', 470),
+      h('div', { position: 'absolute', left: 0, top: 640, width: PW, height: PH - 640, background: '#FFEAD3' }),
+      tile(pic(0), 70, 690, size, -2),
+      tile(pic(1), 530, 690, size, 2),
+      tile(pic(2), 70, 1010, size, 2),
+      tile(pic(3), 530, 1010, size, -2),
+      h('div', { position: 'absolute', left: 0, bottom: 0, width: PW, height: 90, background: '#F2852B', alignItems: 'center', justifyContent: 'center', fontSize: 34, fontWeight: 600, color: '#2A1A24' }, card.site)
+    ]
+  }
+
+  const svg = await satori(h('div', { width: PW, height: PH, position: 'relative', fontFamily: 'Hanken' }, children) as any, {
+    width: PW,
+    height: PH,
+    fonts: [
+      { name: 'Bricolage', data: display, weight: 800, style: 'normal' },
+      { name: 'Hanken', data: text, weight: 600, style: 'normal' }
+    ]
+  })
+  return new Resvg(svg, { fitTo: { mode: 'width', value: PW } }).render().asPng()
+}
