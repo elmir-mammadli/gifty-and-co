@@ -22,7 +22,7 @@ const DRY = env.DRY_RUN === '1'
 const PER_RUN = Math.max(1, Math.min(10, Number(env.PINS_PER_RUN) || 4))
 const ORIGIN = (env.NUXT_PUBLIC_SITE_ORIGIN || 'https://foxandribbon.com').replace(/\/$/, '')
 const API = env.PINTEREST_SANDBOX === '1' ? 'https://api-sandbox.pinterest.com/v5' : 'https://api.pinterest.com/v5'
-const STATE = `${homedir()}/.fox-pinterest.json`
+const STATE = `${homedir()}/.fox-pinterest${env.PINTEREST_SANDBOX === '1' ? '-sandbox' : ''}.json`
 const TOKENS = `${homedir()}/.fox-pinterest-token.json`
 const DAY = 86_400_000
 const REPIN_AFTER = 14 * DAY
