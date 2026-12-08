@@ -10,7 +10,7 @@
  *
  * .env: STORYBLOK_TOKEN, NUXT_PUBLIC_SITE_ORIGIN, PINTEREST_ACCESS_TOKEN
  *   optional: PINTEREST_REFRESH_TOKEN + PINTEREST_APP_ID + PINTEREST_APP_SECRET (renews the 30-day token by itself)
- *             PINTEREST_SANDBOX=1 (apps with Trial access may only write to the sandbox)
+ *             PINTEREST_SANDBOX=1 + PINTEREST_SANDBOX_TOKEN (apps with Trial access may only create pins in the sandbox)
  * State: ~/.fox-pinterest.json (what was pinned) and ~/.fox-pinterest-token.json (renewed tokens).
  */
 import { readFileSync, writeFileSync, existsSync } from 'node:fs'
@@ -37,7 +37,11 @@ const state = existsSync(STATE) ? JSON.parse(readFileSync(STATE, 'utf8')) : { pi
 const save = () => writeFileSync(STATE, JSON.stringify(state, null, 2))
 
 // ---------- Pinterest access ----------
-let token = existsSync(TOKENS) ? JSON.parse(readFileSync(TOKENS, 'utf8')).access_token : env.PINTEREST_ACCESS_TOKEN
+// The sandbox needs its own token (developers.pinterest.com → app → Generate token with "Sandbox" selected)
+let token =
+  env.PINTEREST_SANDBOX === '1'
+    ? env.PINTEREST_SANDBOX_TOKEN
+    : existsSync(TOKENS) ? JSON.parse(readFileSync(TOKENS, 'utf8')).access_token : env.PINTEREST_ACCESS_TOKEN
 
 async function renewToken() {
   const refresh = (existsSync(TOKENS) && JSON.parse(readFileSync(TOKENS, 'utf8')).refresh_token) || env.PINTEREST_REFRESH_TOKEN
