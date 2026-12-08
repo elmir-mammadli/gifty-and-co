@@ -199,8 +199,9 @@ function pinText(guide, variant) {
 
 // ---------- Run ----------
 if (!DRY && !token) {
-  console.error('Set PINTEREST_ACCESS_TOKEN in .env')
-  process.exit(1)
+  // Scheduled before the Pinterest app exists: wait quietly until the token is in .env
+  console.log(`${new Date().toISOString()} no PINTEREST_ACCESS_TOKEN in .env yet, nothing pinned`)
+  process.exit(0)
 }
 
 const all = await guides()
