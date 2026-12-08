@@ -27,7 +27,7 @@ const pinFor = defineCachedFunction(
     const label = [labels[path.split('/')[0]], count >= 5 ? `${count} ideas` : ''].filter(Boolean).join(' · ')
     return (await renderPinCard({ title, label, images: loaded, site, variant })).toString('base64')
   },
-  { name: 'pin-card-v2', maxAge: 60 * 60 * 24 * 7, swr: true, getKey: (path: string, variant: number) => `${path}:${variant}` }
+  { name: 'pin-card-v3', maxAge: 60 * 60 * 24 * 7, swr: true, getKey: (path: string, variant: number) => `${path}:${variant}` }
 )
 
 export default defineEventHandler(async (event) => {

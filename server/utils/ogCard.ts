@@ -175,16 +175,16 @@ export async function renderPinCard(card: PinCard): Promise<Buffer> {
     ]
   } else {
     // Title on white at the top, a 2 x 2 grid of products below
-    const size = 370
+    const size = 340
     children = [
       h('div', { position: 'absolute', left: 0, top: 0, width: PW, height: PH, background: '#FFFFFF' }),
       brand(70, 64),
       titleBlock(150, '#2A1A24', '#A24A08', 450),
       h('div', { position: 'absolute', left: 0, top: 620, width: PW, height: PH - 620, background: '#FFEAD3' }),
-      tile(pic(0), 95, 650, size, -2),
-      tile(pic(1), 535, 650, size, 2),
-      tile(pic(2), 95, 1040, size, 2),
-      tile(pic(3), 535, 1040, size, -2),
+      tile(pic(0), 120, 660, size, -2),
+      tile(pic(1), 540, 660, size, 2),
+      tile(pic(2), 120, 1035, size, 2),
+      tile(pic(3), 540, 1035, size, -2),
       h('div', { position: 'absolute', left: 0, bottom: 0, width: PW, height: 90, background: '#F2852B', alignItems: 'center', justifyContent: 'center', fontSize: 34, fontWeight: 600, color: '#2A1A24' }, card.site)
     ]
   }
