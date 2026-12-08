@@ -127,12 +127,12 @@ const tile = (src: string | undefined, left: number, top: number, size: number, 
   h(
     'div',
     {
-      position: 'absolute', left, top, width: size, height: size,
+      position: 'absolute', left, top, width: size, height: size, boxSizing: 'border-box',
       background: '#FFFFFF', borderRadius: 18, alignItems: 'center', justifyContent: 'center',
       padding: Math.round(size * 0.07), transform: rotate ? `rotate(${rotate}deg)` : undefined,
       boxShadow: '0 6px 24px rgba(42,26,36,0.12)'
     },
-    src ? h('img', { objectFit: 'contain' }, undefined, { src, width: Math.round(size * 0.86), height: Math.round(size * 0.86) }) : undefined
+    src ? h('img', { objectFit: 'contain' }, undefined, { src, width: Math.round(size * 0.86) - 1, height: Math.round(size * 0.86) - 1 }) : undefined
   )
 
 export async function renderPinCard(card: PinCard): Promise<Buffer> {
