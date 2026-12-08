@@ -141,7 +141,9 @@ async function boardId(key) {
       bookmark = data.bookmark
     } while (bookmark)
   }
-  const [name, description] = BOARDS[key]
+  const [realName, description] = BOARDS[key]
+  // The sandbox checks names against the real account, so demo boards get their own name
+  const name = env.PINTEREST_SANDBOX === '1' ? `${realName} (demo)` : realName
   if (!boardIds[name]) {
     const board = await pinterest('POST', '/boards', { name, description, privacy: 'PUBLIC' })
     boardIds[name] = board.id
