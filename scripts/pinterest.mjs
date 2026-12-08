@@ -251,6 +251,12 @@ for (const [index, { guide, variant }] of plan.entries()) {
   if (index < plan.length - 1) await sleep((90 + Math.random() * 150) * 1000)
 }
 
+if (!DRY && !posted.length && failed.some((line) => line.includes('Trial access'))) {
+  // Waiting for Pinterest to approve Standard access: say so in the log, don't alert twice a day
+  console.log(`${new Date().toISOString()} app still has Trial access, pins can't be created yet`)
+  process.exit(0)
+}
+
 if (!DRY) {
   const pinned = Object.values(state.pins).flat().length
   const lines = [`Fox & Ribbon: pinned ${posted.length} to Pinterest (${pinned} pins so far)`]
