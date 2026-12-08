@@ -52,7 +52,10 @@ const popular = audiences[0]
           As an Amazon Associate, Fox &amp; Ribbon earns from qualifying purchases. We don’t show prices because they
           change; Amazon always has the current one.
         </p>
-        <p class="mt-2">&copy; {{ year }} Fox &amp; Ribbon</p>
+        <p class="mt-2 flex flex-wrap gap-x-4">
+          <span>&copy; {{ year }} Fox &amp; Ribbon</span>
+          <NuxtLink to="/privacy" class="underline hover:text-white">Privacy policy</NuxtLink>
+        </p>
       </div>
     </div>
   </footer>
