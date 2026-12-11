@@ -53,16 +53,6 @@ const related = computed(() => {
   return [...same, ...rest].slice(0, 5)
 })
 
-const copied = ref(false)
-const copyLink = async () => {
-  try {
-    await navigator.clipboard.writeText(window.location.href)
-    copied.value = true
-    setTimeout(() => (copied.value = false), 2000)
-  } catch {
-    copied.value = false
-  }
-}
 </script>
 
 <template>
@@ -75,10 +65,8 @@ const copyLink = async () => {
           <p v-if="blok.perex" class="mt-5 max-w-[60ch] text-[18px] font-medium leading-relaxed sm:text-[20px]">{{ blok.perex }}</p>
           <div class="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-[15px] font-medium">
             <span v-for="part in meta" :key="part" class="tabular-nums">{{ part }}</span>
-            <button type="button" class="font-bold underline decoration-2 underline-offset-4" @click="copyLink">
-              <span aria-live="polite">{{ copied ? 'Link copied' : 'Copy link' }}</span>
-            </button>
           </div>
+          <ShareButtons class="mt-4" :title="blok.header" :description="blok.perex" />
         </div>
       </div>
     </header>
